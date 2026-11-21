@@ -109,7 +109,7 @@
 </section>
 
 <div class="check" data-id="6.1-c1" data-correct="1">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">A probe reads &ldquo;the input is in French&rdquo; from layer 6 with 99% accuracy. Does the model use that information?</p>
   <div class="options seg"><button>Yes: 99% accuracy shows the model relies on it</button><button>The probe does not show it; that needs a causal test</button><button>No: if the model used it, a probe would not be needed</button></div>
   <div class="feedback"><p>The probe shows that the information is present at layer 6. Whether the model uses it is a causal question: change the activations along the probed direction, or patch them in from another input, and see whether the model&rsquo;s behavior changes.</p></div>

@@ -109,7 +109,7 @@ $$\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d
 </section>
 
 <div class="check" data-id="3.4-c1" data-correct="1">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">In a model with the causal mask, every position has the same key. What does position 3 receive?</p>
   <div class="options seg"><button>Its own value, \(v_3\)</button><button>\((v_1 + v_2 + v_3)/3\)</button><button>\((v_1 + v_2 + v_3 + v_4)/4\)</button></div>
   <div class="feedback"><p>Equal keys give equal scores for any query, so softmax gives equal weights to all the positions position 3 may see: 1/3 each to positions 1, 2, and 3. Position 4 is masked.</p></div>

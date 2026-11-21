@@ -19,7 +19,7 @@ Owner's standing instruction (2026-11-20): publish without asking him to do anyt
 | `docs/pages/<id>.html` | One page, e.g. `docs/pages/2-5.html` for page 2.5. |
 | `docs/js/page/<id>.js` | That page's tool code. |
 | `docs/js/lib/` | Shared components: `mlp.js` (network, datasets), `plane.js` (plane view), `chart.js` (chart kit), `ui.js` (controls). |
-| `docs/js/site.js` | Page shell: top line, previous/next, tasks, check questions, self-explanation boxes, progress. |
+| `docs/js/site.js` | Page shell: top line, previous/next, tasks, comprehension questions, self-explanation boxes, progress. |
 | `docs/js/pages.js` | Generated list of pages. Run `node tools/build-registry.mjs` after adding a page. |
 | `docs/css/tufte.css`, `docs/css/site.css` | Tufte CSS (vendored, font paths edited) and the site layer with color tokens. |
 | `tools/` | `check.mjs` (browser check and screenshots), `build-registry.mjs`, `test-*.mjs` (numerical tests behind claims in the text). |
@@ -33,7 +33,7 @@ Run one script with `node tools/test-page-<id>.mjs`, all of them with `node tool
 ## How a page is built
 
 1. Read the page's spec in `specs/` and the overview sections it depends on.
-2. Copy the structure of the reference pages, `docs/pages/2-5.html` and `docs/pages/2-4.html`: title, text with sidenotes for references, the static figure, the tool, the task list, check questions, the self-explanation box, the takeaway.
+2. Copy the structure of the reference pages, `docs/pages/2-5.html` and `docs/pages/2-4.html`: title, text with sidenotes for references, the static figure, the tool, the task list, comprehension questions, the self-explanation box, the takeaway.
 3. Every task asks for a prediction before the reader can reveal what to notice (`.task` markup is documented in `docs/js/site.js`).
 4. Any claim a task or notice makes about what the tool will show must be tested numerically first, as an assertion in the page's test script (see Tests above). If a claim holds only in most runs, say so and give the numbers.
 5. Run `node tools/build-registry.mjs`, then `node tools/check.mjs <id>`; look at the desktop and phone screenshots.
@@ -43,7 +43,7 @@ Run one script with `node tools/test-page-<id>.mjs`, all of them with `node tool
 ## Review checklist
 
 - Accuracy: every claim, number, and formula verified; references real and correctly cited.
-- Pedagogy: one idea per page; concrete case before the general statement; prediction before every reveal; the check question tests the page's aim.
+- Pedagogy: one idea per page; concrete case before the general statement; prediction before every reveal; the comprehension question tests the page's aim.
 - Writing: plain words; no em dashes; no clever hooks or rhetorical contrasts; clear referents; the terms in the Fixed terms table of `specs/overview.md`, used the same way everywhere.
 - Design: no chart frames, grids, legends, shadows, or gradients; labels on the lines; one accent color for what the reader manipulates, one second color only when two quantities are compared; works at 375 px; keyboard operable; respects reduced motion; no horizontal overflow.
 - Code: no console errors; the tool survives switching any control at any time.
@@ -68,7 +68,7 @@ Built and independently reviewed: all 50 pages (the last 12, 1.6, 3.2, 3.3, 3.5 
 
 Pretrained-model pages use precomputed outputs only (never faked), with scripts, model revisions, and seeds in `tools/<page-id>/`. Models: GPT-2 small (3.2, 3.3, 3.5 to 3.7, 6.6), word2vec GoogleNews subset (3.2), Qwen2.5-0.5B (6.2, 6.3, 7.2, shared data in `docs/data/truth/`), Qwen3-0.6B and its base (1.6, 4.4), OLMo 2 1B checkpoints (4.1). Page 6.7 runs live activation patching on the modular-addition model. Page 6.6 masks profanity and slurs in stored GPT-2 text (`tools/6-6/mask.py`). Owner decisions (2026-11-10): keep that masking; keep "Jerusalem is in Israel" in the truth dataset; leave em dashes and emoji in stored model output as the models wrote them.
 
-Audit of 2026-11-19 (owner decisions the same day): 3.3 joined the core path, now 21 pages. On the contents page the core-path mark is an empty square on a corner, and the circle after a title is empty, half filled, or filled when none, some, or all of the page's check questions have been answered correctly (`pageProgress` in `site.js`, 2026-11-20). A page is done only when every check question on it has been answered correctly; the first answer in a visit counts, and a missed question is asked again on the next visit. The contents page can show the core path alone, and pages link to the previous and next core page. Review blocks (`review()` in `site.js`, questions in the generated `docs/data/checks.json`) bring back earlier questions at the start of each section. `tools/test-shell.mjs` tests all of this in a browser. Corrected text: 2.5 (strict propriety is about expected loss, calibration must be measured), 4.4 (fixed number of steps in sequence, not fixed arithmetic), 8.5 (goal misgeneralization is distinct from mesa-optimization), 8.6 (control safety is an estimate against the red team's attacks).
+Audit of 2026-11-19 (owner decisions the same day): 3.3 joined the core path, now 21 pages. On the contents page the core-path mark is an empty square on a corner, and the circle after a title is empty, half filled, or filled when none, some, or all of the page's comprehension questions have been answered correctly (`pageProgress` in `site.js`, 2026-11-20). A page is done only when every comprehension question on it has been answered correctly; the first answer in a visit counts, and a missed question is asked again on the next visit. The contents page can show the core path alone, and pages link to the previous and next core page. Review blocks (`review()` in `site.js`, questions in the generated `docs/data/checks.json`) bring back earlier questions at the start of each section. `tools/test-shell.mjs` tests all of this in a browser. Corrected text: 2.5 (strict propriety is about expected loss, calibration must be measured), 4.4 (fixed number of steps in sequence, not fixed arithmetic), 8.5 (goal misgeneralization is distinct from mesa-optimization), 8.6 (control safety is an estimate against the red team's attacks).
 
 Transfer questions (2026-11-19): one per section for Sections 1 to 8, in `docs/data/transfer.json`, shown by `transfer()` in `site.js` at the end of the section's last page and of its last core page. Each relies only on the section's core pages and does not count toward done. `specs/pilot.md` is the plan for a pilot with real readers; it has not been run.
 

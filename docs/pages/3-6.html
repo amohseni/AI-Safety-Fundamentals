@@ -107,7 +107,7 @@
 </section>
 
 <div class="check" data-id="3.6-c1" data-correct="0">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">Can layer 8 use information computed by layer 2?</p>
   <div class="options seg"><button>Yes</button><button>No; each layer sees only the output of the layer before it</button><button>Only if layer 2&rsquo;s result passes through every layer in between unchanged</button></div>
   <div class="feedback"><p>Layer 2&rsquo;s output was added to the residual stream, and layer 8 reads the residual stream, which still contains that addition. Later layers add to it but do not replace it, so nothing has to pass layer 2&rsquo;s result along. They can, though, add something that cancels part of it.</p></div>

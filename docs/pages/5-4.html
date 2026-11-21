@@ -93,7 +93,7 @@
 </section>
 
 <div class="check" data-id="5.4-c1" data-correct="1">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">Just before test accuracy jumps, is the network only memorizing its training pairs?</p>
   <div class="options seg"><button>Yes: the generalizing algorithm appears all at once at the jump</button><button>No: the generalizing algorithm is already partly built, but the memorized answers still decide the output</button><button>No: by then it has stopped fitting the training pairs</button></div>
   <div class="feedback"><p>In the run on this page, at step 3,600 the full model answers 19% of the test pairs, but its embedding already concentrates on a few frequencies, and the key-frequency part of its output alone would answer 78% of them. The algorithm is partly built; the memorized answers still dominate what the model outputs.</p></div>

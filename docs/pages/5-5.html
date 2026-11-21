@@ -118,7 +118,7 @@
 </section>
 
 <div class="check" data-id="5.5-c1" data-correct="1">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">Two teams train the same modular-addition transformer on the same data from different seeds, and both reach 100% test accuracy. Team A finds the key frequencies of its model. Can Team B take those to be the key frequencies of its own model?</p>
   <div class="options seg"><button>Yes: same architecture, data, and accuracy mean the same algorithm</button><button>No: Team B has to examine its own model&rsquo;s parameters</button><button>Yes: the frequencies are fixed by the modulus</button></div>
   <div class="feedback"><p>The five runs in the panel above have the same architecture, data, and test accuracy, and no two use the same set of key frequencies. The modulus does not fix them either: all five compute addition modulo 59. Team B has to examine its own model.</p></div>

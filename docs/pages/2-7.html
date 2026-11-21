@@ -84,7 +84,7 @@ $$\frac{\partial L}{\partial w_1} = \frac{\partial L}{\partial a}\,\sigma'(z)\,x
 </section>
 
 <div class="check" data-id="2.7-c1" data-correct="2">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">A network has one loss and a million parameters. Forward-mode differentiation gives, in one pass, the derivatives of every node with respect to one chosen parameter. About how many passes does each method need for the full gradient?</p>
   <div class="options seg"><button>One each</button><button>A million each</button><button>Forward mode a million, backpropagation one</button></div>
   <div class="feedback"><p>Forward mode follows one parameter per pass, so it needs a million passes. Backpropagation starts from the single loss and reaches every parameter in one backward pass, after one forward pass.</p></div>

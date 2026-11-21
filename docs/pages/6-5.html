@@ -93,7 +93,7 @@ $$f = \mathrm{ReLU}\big(E(h - c) + e\big), \qquad \hat h = D f + c,$$
 </section>
 
 <div class="check" data-id="6.5-c1" data-correct="0">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">An SAE for a layer with 512 neurons is given exactly 512 units. Even with a well-chosen penalty, why might it fail to find the layer&rsquo;s features?</p>
   <div class="options seg"><button>Under superposition the layer can hold more than 512 features, so 512 units are too few</button><button>With 512 units the codes cannot be sparse</button><button>It will not fail: any 512-dimensional activation is a combination of 512 directions</button></div>
   <div class="feedback"><p>Rebuilding the activations is not the same as recovering the features. Any basis of 512 directions can rebuild a 512-dimensional activation, as the small penalties did in task 1, but under superposition there are more features than dimensions, and each unit can match only one of them.</p></div>

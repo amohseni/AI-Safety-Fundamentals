@@ -103,7 +103,7 @@ $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)},$$
 </section>
 
 <div class="check" data-id="3.3-c1" data-correct="0">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">As the temperature approaches 0, what does sampling become?</p>
   <div class="options seg"><button>Always taking the most likely token</button><button>Drawing every token with equal probability</button><button>Drawing from the model&rsquo;s own probabilities</button></div>
   <div class="feedback"><p>Dividing by a small \(T\) makes the gap between the largest logit and every other logit huge, so softmax puts almost all the probability on the most likely token. In the limit this is greedy decoding. As \(T\) grows large, the distribution approaches equal probabilities instead.</p></div>

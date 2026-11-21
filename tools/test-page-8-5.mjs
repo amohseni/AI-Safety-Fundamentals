@@ -63,7 +63,7 @@ for (const q of [0.99, 0.9]) {
   ok(y[2] < 0.01, `h = 0.05, 100 rounds: deceptive ${pct(y[2])}`);
 }
 
-// Check question: more rounds on the same inputs do not change the deceptive share when q = 1, h = 0.
+// Comprehension question: more rounds on the same inputs do not change the deceptive share when q = 1, h = 0.
 {
   const a = S.shares(X0, S.rewards({ q: 1, h: 0 }), 100), b = S.shares(X0, S.rewards({ q: 1, h: 0 }), 1000);
   ok(Math.abs(a[2] - b[2]) < 1e-9, 'q = 1, h = 0: 100 rounds and 1,000 rounds leave the same deceptive share');

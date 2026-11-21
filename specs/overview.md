@@ -2,7 +2,7 @@
 
 Oct 8, 2026 · @Aydin Mohseni
 
-This doc specifies all 50 pages of the explainer site, in 10 sections. For each page it gives the aim, draft text, a static image, an interactive tool, and a check question. This tab holds the plan for the whole site and a page index where you can mark each page approved or for revision. The full specs for each section are in the tabs under Page specs.
+This doc specifies all 50 pages of the explainer site, in 10 sections. For each page it gives the aim, draft text, a static image, an interactive tool, and a comprehension question. This tab holds the plan for the whole site and a page index where you can mark each page approved or for revision. The full specs for each section are in the tabs under Page specs.
 
 ## Reader and goal
 
@@ -47,7 +47,7 @@ The reader works alone, so each page has to do what a tutor would. These practic
 | Practice | What the site does | Basis |
 | --- | --- | --- |
 | Predict, then observe | Every task asks for a prediction (a mark on a chart, a choice, a number) before the reader runs the tool, then shows the result beside the prediction | Predict-observe-explain (White and Gunstone 1992) |
-| Retrieve instead of reread | Check questions must be answered before the answer appears; earlier questions return at the start of later sections | Testing effect (Roediger and Karpicke 2006); spacing (Cepeda et al. 2006) |
+| Retrieve instead of reread | Comprehension questions must be answered before the answer appears; earlier questions return at the start of later sections | Testing effect (Roediger and Karpicke 2006); spacing (Cepeda et al. 2006) |
 | Concrete before abstract | Each idea starts with one specific case (four XOR points, one attention head) before the general statement or formula | Concreteness fading (Fyfe et al. 2014) |
 | Worked example, then practice | Each tool opens with a demonstration the reader can step through, then hands over the controls | Worked-example effect and fading (Sweller 1988; Renkl and Atkinson 2003) |
 | Low extraneous load | No decoration; text and its figure on one screen; labels on the figure instead of in legends; one idea per page | Cognitive load theory (Sweller 1988); coherence, contiguity, and signaling principles (Mayer 2009) |
@@ -69,7 +69,7 @@ The model is Tufte's printed books, carried over to interactive figures, with th
 - **Controls.** As few as possible, placed beside what they change. Direct manipulation (drag the point, drag the arrow) is preferred to sliders, and sliders to menus. Every control shows its plain name and current value.
 - **Feedback.** Every change redraws within 100 milliseconds; slow computations show progress and never freeze the page.
 - **Motion.** Only to show a change the reader caused or asked for, such as stepping through layers. The reader's reduced-motion setting is respected.
-- **Navigation and progress.** A quiet top line with section, page, previous and next, and a dot for core-path pages. A page counts as done when all of its check questions have been answered correctly (owner decision, 2026-11-19); the first answer in a visit is the one that counts, and a question answered wrongly is asked again on the next visit. Done pages show a filled dot in the table of contents. The contents can be limited to the core path, and each page then also links to the previous and next core page. No badges, streaks, or pop-ups.
+- **Navigation and progress.** A quiet top line with section, page, previous and next, and a dot for core-path pages. A page counts as done when all of its comprehension questions have been answered correctly (owner decision, 2026-11-19); the first answer in a visit is the one that counts, and a question answered wrongly is asked again on the next visit. Done pages show a filled dot in the table of contents. The contents can be limited to the core path, and each page then also links to the previous and next core page. No badges, streaks, or pop-ups.
 - **Access.** Every tool works from the keyboard; every figure has a text description; contrast meets WCAG AA.
 
 References: Tufte, *The Visual Display of Quantitative Information* (1983), *Envisioning Information* (1990), *Beautiful Evidence* (2006); Liepmann, Tufte CSS; Victor (2011), "Explorable Explanations"; Hohman et al. (2020), "Communicating with Interactive Articles" (Distill).
@@ -182,7 +182,7 @@ Nine components cover all 50 tools. Building them first makes most pages a matte
 
 | Component | What it does | Pages |
 | --- | --- | --- |
-| Page shell | Layout, claim-type badges, "Try" tasks with delayed reveal, check question, progress record | All |
+| Page shell | Layout, claim-type badges, "Try" tasks with delayed reveal, comprehension question, progress record | All |
 | Plane classifier | Points in the plane, a small network trained live in JavaScript, decision boundary, layer-by-layer view | 1.2, 2.1 to 2.4, 2.8, 5.1, 5.3, 5.5 |
 | Chart kit | Line, scatter, bar, and heat-map charts in one style | Most pages |
 | Simplex plot | Three-action triangle with flow field and learning paths | 5.2, 8.5 |
@@ -232,7 +232,7 @@ One label per concept, used on every page. Where two terms are easily confused, 
 - [x] **Page 8.4.** Should it link to the evolutionary treatment of instrumental convergence in your project with Daniel Herrmann? NO, JUST THE MAIN PUBLISHED RESULTS FROM OMAHUNDRO AND BOSTROM TO ZHUANG & HADFIELD MANELL, SOARE ET AL, AND TURNER ET AL'S TWO PAPERS
 - [x] **Size.** 50 pages is 10 to 15 hours of reading. Should there also be a marked core path of about 20 pages for a first pass? YES
 - [x] **Hosting.** A static site in a GitHub repo (my recommendation), your WordPress site, or a Claude artifact? GItHub REPO
-- [x] **Use in teaching.** Will this be assigned in a course or used one-to-one? A course would justify graded exercises beyond the check questions. USED ONE-TO-ONE FOR SELF-TEACHING
+- [x] **Use in teaching.** Will this be assigned in a course or used one-to-one? A course would justify graded exercises beyond the comprehension questions. USED ONE-TO-ONE FOR SELF-TEACHING
 
 All answered 2026-10-08 and applied: the self-teaching use shaped Reader and goal and How the site teaches; the core path is listed under Core path; Section 7 now follows Herrmann and Levinstein's *Radical AI Interpretability*; page 8.4 now covers the published results only; hosting is in Shared components.
 

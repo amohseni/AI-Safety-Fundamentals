@@ -203,7 +203,7 @@ check('patching all four heads restores exactly 100% every time', R[4].every((v)
 check('patching the MLP output restores 86% to 105%', min(R[5]) > 0.86 && max(R[5]) < 1.05);
 check('the three neuron groups add up to the MLP output', R[5].every((v, t) => Math.abs(v - (R[6][t] + R[7][t] + R[8][t])) < 1e-9));
 check('mean restoration of each single head is between 15% and 35%', [0, 1, 2, 3].every((h) => mean(R[h]) > 0.15 && mean(R[h]) < 0.35));
-check('every single head restores 80% or more for some (clean, corrupted) pair (check question 2)', [0, 1, 2, 3].every((h) => max(R[h]) >= 0.8));
+check('every single head restores 80% or more for some (clean, corrupted) pair (comprehension question 2)', [0, 1, 2, 3].every((h) => max(R[h]) >= 0.8));
 const Rb = sweep('b');
 console.log('Corrupting b instead: means', COMPS.map((c, j) => `${c} ${pct(mean(Rb[j]))}`).join(', '));
 

@@ -108,7 +108,7 @@
 </section>
 
 <div class="check" data-id="4.4-c1" data-correct="2">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">A small model fails to multiply two 20-digit numbers when it must write the answer at once, yet succeeds when it writes out partial products first. What is the best explanation?</p>
   <div class="options seg"><button>Writing steps lets the model look up the answer in its training data</button><button>The written steps make the model larger</button><button>The task needs more steps in sequence than one pass provides; each written token adds a pass that can read the earlier results</button></div>
   <div class="feedback"><p>The network and its parameters are the same either way. Each written token is one more pass through the layers, and the text written so far carries intermediate results from one pass to the next, as the carries did in the addition models.</p></div>

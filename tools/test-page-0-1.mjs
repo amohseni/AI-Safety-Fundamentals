@@ -36,7 +36,7 @@ ok(ancestors('8.4').size === 11, `8.4 depends on ${ancestors('8.4').size}`);
 const into8 = [...new Set(data.edges.filter((e) => sec(e.to) === 8 && sec(e.from) < 8).map((e) => e.from))].sort();
 console.log(`   pages outside section 8 that section 8 links back to directly: ${into8.join(' ')} (${into8.length})`);
 
-// Check question: which section do 8.1's direct prerequisites come from?
+// Comprehension question: which section do 8.1's direct prerequisites come from?
 const pre81 = data.edges.filter((e) => e.to === '8.1').map((e) => e.from);
 console.log('   direct prerequisites of 8.1:', pre81.join(' '));
 ok(pre81.length === 1 && pre81[0] === '4.3', '8.1 builds directly on 4.3 only');

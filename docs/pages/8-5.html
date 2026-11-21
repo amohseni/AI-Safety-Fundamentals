@@ -83,7 +83,7 @@
 </section>
 
 <div class="check" data-id="8.5-c1" data-correct="0">
-  <p class="label">Check</p>
+  <p class="label">Comprehension question</p>
   <p class="q">In the toy, with detection probability 1 and no honeypots, why does training for 1,000 rounds instead of 100 leave the deceptive share unchanged?</p>
   <div class="options seg"><button>Deceptive policies earn the same training reward as aligned ones, so selection cannot tell them apart</button><button>Selection is too slow to reach them in 1,000 rounds</button><button>Deceptive policies earn more reward than aligned ones</button></div>
   <div class="feedback"><p>The replicator equation changes shares only through differences in reward. A deceptive policy that always recognizes training earns reward 1 on every training input, exactly like an aligned one, so their ratio stays fixed however long training runs.</p></div>

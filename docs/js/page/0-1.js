@@ -1,6 +1,6 @@
 // Page 0.1: the site map.
 import { sections } from '../pages.js';
-import { store } from '../site.js';
+import { pageDone } from '../site.js';
 import { segmented, button } from '../lib/ui.js';
 import { shortestPath, prerequisites, usedBy } from '../lib/s7-graph.js';
 
@@ -17,7 +17,8 @@ const EXSHORT = { 'The plane classifier': 'Plane classifier', 'The modular-addit
 
 const pages = sections.flatMap((s) => s.pages.map((p) => ({ ...p, n: s.n, sectionTitle: s.title })));
 const byId = new Map(pages.map((p) => [p.id, p]));
-const done = (id) => { try { return !!store.get(`done:${id}`, false); } catch { return false; } };
+// A page is done when all of its comprehension questions have been answered correctly (pageDone in site.js).
+const done = (id) => { try { return pageDone(byId.get(id)); } catch { return false; } };
 
 let data;
 try {

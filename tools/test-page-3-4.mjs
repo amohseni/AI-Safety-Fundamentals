@@ -61,7 +61,7 @@ console.log('     starting weights (mask on, scaled):\n' + W0.map((w, i) => `   
   for (let t = 0; t < 2000; t++) { const q = [...Array(4)].map(rv), k = [...Array(4)].map(rv); const s = attention(q, k).weights, u = attention(q, k, { scale: false }).weights; for (let i = 0; i < 4; i++) if (Math.max(...u[i]) < Math.max(...s[i]) - 1e-12) bad++; }
   check('task 4: holds for random queries and keys', bad === 0, `${bad} violations in 8000 rows`);
 }
-// Check question: all keys identical, causal mask: position 3 outputs (v1 + v2 + v3) / 3.
+// Comprehension question: all keys identical, causal mask: position 3 outputs (v1 + v2 + v3) / 3.
 {
   const k = [...Array(4)].map(() => [0.7, -1.2]);
   let maxErr = 0;

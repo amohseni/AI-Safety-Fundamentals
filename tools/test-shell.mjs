@@ -1,4 +1,4 @@
-// Browser test of the page shell (docs/js/site.js): progress, check questions, the core path,
+// Browser test of the page shell (docs/js/site.js): progress, comprehension questions, the core path,
 // review blocks, and saved explanations. Needs Playwright (PLAYWRIGHT_PATH) with Chromium.
 // Run: node tools/test-shell.mjs
 import http from 'node:http';
@@ -34,7 +34,7 @@ const done = (id) => page.evaluate((i) => !!document.querySelector(`.contents li
 // 1. A wrong answer does not mark the page done, and locks the options for this visit.
 await page.goto(url('pages/2-5.html'), { waitUntil: 'networkidle' });
 const ids = await page.locator('.check').evaluateAll((els) => els.map((e) => e.dataset.id));
-check('2.5 has two check questions', ids.length === 2, ids.join(' '));
+check('2.5 has two comprehension questions', ids.length === 2, ids.join(' '));
 await answer(`.check[data-id="${ids[0]}"]`, false);
 await answer(`.check[data-id="${ids[1]}"]`, true);
 check('options lock after an answer', await page.locator(`.check[data-id="${ids[0]}"] .options button:not([disabled])`).count() === 0);
@@ -53,6 +53,11 @@ await answer(`.check[data-id="${ids[0]}"]`, true);
 await page.goto(url('index.html'), { waitUntil: 'networkidle' });
 check('page is done once every check is answered correctly', (await done('2.5')) === true);
 check('done page shows the filled circle', (await dotClass('2.5')) === 'done-dot done', await dotClass('2.5'));
+await page.goto(url('pages/0-1.html'), { waitUntil: 'networkidle' });
+const mapDone = await page.locator('svg.map .node.done').count();
+check('the map on 0.1 fills the circle of the one done page', mapDone === 1, mapDone);
+await page.goto(url('pages/9-1.html'), { waitUntil: 'networkidle' });
+check('9.1 loads with the done record in place', (await page.locator('main, article').count()) > 0);
 
 // 3. A record from before the change (a bare option number) still counts.
 await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('asf-v1')); s['check:2.1-c1'] = Number(document.title.length * 0); localStorage.setItem('asf-v1', JSON.stringify(s)); });

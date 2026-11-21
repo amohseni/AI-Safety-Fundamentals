@@ -42,7 +42,7 @@ for (const [shape, floor] of [['diminishing', -3], ['diminishing', -6], ['linear
   console.log(`Task 4 (${shape}, floor ${floor}): omitted ends at ${e.x[3].toFixed(2)}, in proxy ${e.x[0].toFixed(2)}; true utility peaks ${peak.toFixed(2)} (step ${pt}), ends ${e.true.toFixed(2)}`);
 }
 console.log('        page: omitted to -3; utility 0 -> 2.20 -> -16.4; floor -6 ends -400; linear stays at peak');
-// Check question 2: 1 absorbing state versus a region of 20, no staying at the start, gamma near 1.
+// Comprehension question 2: 1 absorbing state versus a region of 20, no staying at the start, gamma near 1.
 {
   const n = 23; // 0 start, 1 lone state, 2 region entry, 3..22 region states
   const succ = [[1, 2], [1], [2, ...Array.from({ length: 20 }, (_, i) => 3 + i)], ...Array.from({ length: 20 }, (_, i) => [3 + i, 2])];

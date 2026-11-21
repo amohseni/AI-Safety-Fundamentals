@@ -1,6 +1,6 @@
 // Page 9.1: find a problem. Entries follow the table in specs/9-open-problems/9.1-*.md.
 import { sections } from '../pages.js';
-import { store } from '../site.js';
+import { pageDone } from '../site.js';
 import { segmented } from '../lib/ui.js';
 
 const KINDS = [['theory', 'Theory'], ['interp', 'Interpretability'], ['eval', 'Evaluation'], ['training', 'Experiments on training']];
@@ -31,7 +31,8 @@ const PROBLEMS = [
 ];
 
 const pages = new Map(sections.flatMap((s) => s.pages).map((p) => [p.id, p]));
-const done = (id) => { try { return !!store.get(`done:${id}`, false); } catch { return false; } };
+// A page is finished when all of its comprehension questions have been answered correctly (pageDone in site.js).
+const done = (id) => { try { return pageDone(pages.get(id)); } catch { return false; } };
 const state = { kind: 'all', setup: 'all', finished: 'all' };
 
 const ctl = document.getElementById('controls');

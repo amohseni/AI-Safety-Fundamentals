@@ -131,7 +131,7 @@ ol.tasks > li { margin-bottom: 1.3rem; }
 .task.revealed .notice { display: block; }
 .task button[aria-pressed="true"] { border-color: var(--ink); }
 
-/* Check questions and self-explanation. */
+/* Comprehension questions and self-explanation. */
 .check, .explain, .takeaway {
   width: 55%; border-top: 1px solid var(--rule); padding-top: 0.8rem; margin-top: 2rem;
 }
@@ -347,11 +347,11 @@ p.subtitle { margin-top: 0; margin-bottom: calc(3 * var(--u)); line-height: var(
 .contents .mark { min-width: 0; }
 .contents .done-dot { justify-self: end; }
 .contents .done-dot.done { background: var(--ink); border-color: var(--ink); }
-/* Some, not all, of the page's check questions answered correctly: the left half is filled. */
+/* Some, not all, of the page's comprehension questions answered correctly: the left half is filled. */
 .contents .done-dot.some { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); border-color: var(--ink); }
 .contents .view { margin-top: calc(3 * var(--u)); }
 .contents .key { font-size: var(--small); color: var(--quiet); line-height: calc(0.75 * var(--line)); margin: var(--u) 0 0; }
-.contents .key span { white-space: nowrap; margin-right: 1.2rem; }
+.contents .key > span { display: block; margin: 0 0 calc(0.5 * var(--u)); }
 .contents .key .done-dot { margin-right: 0.3rem; }
 @media (min-width: 1080px) {
   .contents { width: var(--col); position: relative; }

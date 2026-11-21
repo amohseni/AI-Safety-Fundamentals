@@ -1,4 +1,4 @@
-// Page shell: top line, page-end navigation, tasks, check questions,
+// Page shell: top line, page-end navigation, tasks, comprehension questions,
 // self-explanation boxes, progress, and formula rendering.
 // A page opts in with <body data-page="2.5"> and loads this module.
 import { sections } from './pages.js';
@@ -25,13 +25,13 @@ function checkRecord(id, correct) {
   if (r === null) return null;
   return typeof r === 'number' ? { k: r, right: r === correct, t: 0 } : r;
 }
-// How many of a page's check questions have been answered correctly: 'none', 'some', or 'all'.
+// How many of a page's comprehension questions have been answered correctly: 'none', 'some', or 'all'.
 export function pageProgress(p) {
   if (!(p.checks && p.checks.length)) return 'none';
   const right = p.checks.filter(([id, correct]) => { const r = checkRecord(id, correct); return r && r.right; }).length;
   return right === p.checks.length ? 'all' : right ? 'some' : 'none';
 }
-// A page is done when every one of its check questions has been answered correctly.
+// A page is done when every one of its comprehension questions has been answered correctly.
 export function pageDone(p) {
   return !!(p.checks && p.checks.length) && p.checks.every(([id, correct]) => { const r = checkRecord(id, correct); return r && r.right; });
 }
@@ -124,7 +124,7 @@ function tasks() {
   });
 }
 
-// ---- Check questions: answer before the answer appears ----
+// ---- Comprehension questions: answer before the answer appears ----
 // <div class="check" data-id="2.5-c1" data-correct="1">
 //   <p class="q">...</p><div class="options"><button>..</button>...</div>
 //   <div class="feedback"><p>...</p></div></div>
@@ -268,13 +268,13 @@ export function contents(el) {
     <ol>${pages.map((p) => {
       const done = pageDone(p), prog = pageProgress(p);
       const title = p.href ? `<a href="${p.href}">${p.title}</a>` : `<span class="planned">${p.title}</span>`;
-      return `<li><span class="no">${p.id}</span><span class="mark">${p.core ? '<span class="core-dot" title="Core path"></span>' : ''}</span>${title}${p.href ? ` <span class="done-dot${done ? ' done' : prog === 'some' ? ' some' : ''}" title="${done ? 'All check questions answered correctly' : prog === 'some' ? 'Some check questions answered correctly' : 'No check question answered correctly yet'}"></span>` : ''}</li>`;
+      return `<li><span class="no">${p.id}</span><span class="mark">${p.core ? '<span class="core-dot" title="Core path"></span>' : ''}</span>${title}${p.href ? ` <span class="done-dot${done ? ' done' : prog === 'some' ? ' some' : ''}" title="${done ? 'All comprehension questions answered correctly' : prog === 'some' ? 'Some comprehension questions answered correctly' : 'No comprehension question answered correctly yet'}"></span>` : ''}</li>`;
     }).join('')}</ol>`; }).join('');
   el.innerHTML = `<div class="seg view" role="group" aria-label="Pages shown">
       <button type="button" data-view="all" aria-pressed="${view === 'all'}">All ${allPages.length} pages</button>
       <button type="button" data-view="core" aria-pressed="${view === 'core'}">Core path, ${corePages.length} pages</button>
     </div>` +
-    `<p class="key"><span><span class="core-dot"></span> on the core path</span><span><span class="done-dot"></span><span class="done-dot some"></span><span class="done-dot done"></span> none, some, or all of its check questions answered correctly</span></p>` +
+    `<p class="key"><span><span class="core-dot"></span> on the core path</span><span><span class="done-dot"></span><span class="done-dot some"></span><span class="done-dot done"></span> none, some, or all of its comprehension questions answered correctly</span></p>` +
     (view === 'core' ? `<p class="core-next">${next ? `Next on the core path: <a href="${next.href}">${next.id} ${next.title}</a>` : 'You have finished the core path.'}</p>` : '') + list;
   el.querySelectorAll('.view button').forEach((b) => b.addEventListener('click', () => { store.set('view', b.dataset.view); contents(el); el.querySelector(`.view [data-view="${b.dataset.view}"]`).focus(); }));
 }

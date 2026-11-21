@@ -85,7 +85,7 @@ $$\theta \leftarrow \theta - \eta\, \nabla L(\theta).$$
 </section>
 
 <div class="check" data-id="2.6-c1" data-correct="1">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">A loss surface is a valley with curvature 400 across it and 1 along it. With plain gradient descent, which learning rate is the largest of these that converges?</p>
   <div class="options seg"><button>0.02</button><button>0.004</button><button>1.5</button></div>
   <div class="feedback"><p>Convergence needs \(\eta\) below 2 divided by the largest curvature, here \(2/400 = 0.005\). Of the three, only 0.004 qualifies. At that rate the direction along the valley, with curvature 1, shrinks by a factor of only 0.996 per step, so it takes many steps.</p></div>

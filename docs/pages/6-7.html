@@ -125,7 +125,7 @@ $$\text{restored} = \frac{\text{patched} - \text{corrupted}}{\text{clean} - \tex
 </section>
 
 <div class="check" data-id="6.7-c1" data-correct="2">
-  <p class="label">Check</p>
+  <p class="label">Comprehension questions</p>
   <p class="q">For clean 12 + 30 and corrupted 20 + 30, patching head 3 from the clean run into the corrupted run restores about 0% of the logit difference. What does that show?</p>
   <div class="options seg"><button>That head 3 plays no part in how the model adds</button><button>That head 3 computes nothing about \(a\)</button><button>Only that head 3&rsquo;s clean output is not enough, by itself, to bring back 42 over 50 for this pair</button></div>
   <div class="feedback"><p>Copying from clean to corrupted tests whether an activation is enough to restore the clean answer, for the inputs chosen. Whether head 3 is needed is a different test: replacing head 3&rsquo;s output with its average over all pairs lowers test accuracy to 49%, more than ablating any other head.</p></div>
