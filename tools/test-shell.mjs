@@ -135,6 +135,40 @@ check('a transfer answer is kept across the two pages that show it', await page.
 const tf = JSON.parse(fs.readFileSync(path.join(root, 'data', 'transfer.json'), 'utf8'));
 check('eight transfer questions, each with a valid answer index', Object.keys(tf).join('') === '12345678' && Object.values(tf).every((t) => t.correct >= 0 && t.correct < t.options.length && t.options.length === 3));
 
+// 6. Anonymous counting (docs/js/lib/count.js). Requests to GoatCounter are intercepted, so nothing leaves this machine.
+const counted = async (init, steps) => {
+  const ctx = await browser.newContext();
+  const hits = [];
+  await ctx.route(/goatcounter\.com/, (route) => { hits.push(new URL(route.request().url())); route.fulfill({ status: 200, body: '' }); });
+  if (init) await ctx.addInitScript(init);
+  const pg = await ctx.newPage();
+  pg.on('pageerror', (e) => errors.push(e.message));
+  await steps(pg);
+  await pg.waitForTimeout(400);
+  await ctx.close();
+  return hits;
+};
+const answerAll = async (pg) => {
+  await pg.goto(url('pages/2-5.html'), { waitUntil: 'networkidle' });
+  const cs = pg.locator('.check:not(.transfer)');
+  for (let i = 0; i < await cs.count(); i++) await cs.nth(i).locator('.options button').nth(Number(await cs.nth(i).getAttribute('data-correct'))).click();
+};
+const on = () => { window.PRIMER_COUNT = { site: 'test', hosts: ['localhost'] }; };
+let hits = await counted(null, answerAll);
+check('with no site code set, nothing is sent to GoatCounter', hits.length === 0, hits.length);
+hits = await counted(on, answerAll);
+const events = hits.filter((h) => h.searchParams.get('e') === 'true').map((h) => h.searchParams.get('p'));
+const views = hits.filter((h) => h.searchParams.get('e') !== 'true').map((h) => h.searchParams.get('p'));
+check('counting on: every request goes to the configured site', hits.length > 0 && hits.every((h) => h.host === 'test.goatcounter.com'), hits.map((h) => h.host).join(' '));
+check('counting on: one page view of 2.5 is counted', views.length === 1 && views[0] === '/pages/2-5.html', views.join(' '));
+check('counting on: each answer is counted as right, then the page as done', events.join(' | ') === 'question 2.5-c1b right | question 2.5-c2 right | done 2.5', events.join(' | '));
+const sent = hits.map((h) => [...h.searchParams.keys()].join(',')).join(';');
+check('a count carries only path, title, referrer, event flag, screen size, query, bot flag and a random number', hits.every((h) => [...h.searchParams.keys()].every((k) => ['p', 't', 'r', 'e', 's', 'q', 'b', 'rnd'].includes(k))), sent);
+hits = await counted(() => { window.PRIMER_COUNT = { site: 'test', hosts: ['localhost'] }; Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' }); }, answerAll);
+check('a reader who sends Do Not Track is not counted', hits.length === 0, hits.length);
+hits = await counted(() => { window.PRIMER_COUNT = { site: 'test', hosts: ['example.org'] }; }, answerAll);
+check('a copy of the site on another host is not counted', hits.length === 0, hits.length);
+
 check('no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 await browser.close();
 server.close();

@@ -10,6 +10,10 @@ An interactive explainer site that teaches a new graduate student how modern AI 
 
 Owner's standing instruction (2026-11-20): publish without asking him to do anything on GitHub. After every push to `main` that changes `docs/`, start the website's deploy with `gh workflow run deploy.yml --ref main -R amohseni/Aydin-Mohseni-Website`, wait for the run to succeed, then fetch a changed file from https://aydinmohseni.com/teaching/primer-on-ai/ and confirm the change is in it. Report the result of that check, not only the push. The run named "pages-build-deployment" in that repository is GitHub's own Jekyll build; it fails on every push and does not affect the live site.
 
+## Counting
+
+Owner decision 2026-11-22: anonymous counts with GoatCounter (free for non-commercial use, no cookies), to see how many people use the primer and how. `docs/js/lib/count.js` holds the site code (`SITE`) and the rules: counting happens only on aydinmohseni.com, and not for a browser that sends Do Not Track or Global Privacy Control. The GoatCounter script is vendored at `docs/vendor/goatcounter/count.js` (from arp242/goatcounter, fetched 2026-11-22); only the count goes to GoatCounter. Counted: each page view, and the events `question <id> right|wrong`, `review <id> right|wrong`, `transfer <id> right|wrong`, `task <id> revealed`, `done <page>`, `view core|all`. Never counted: anything the reader writes. The introduction and page 0.1 tell the reader this; keep that text true if the events change. `tools/test-shell.mjs` tests the events with the requests intercepted.
+
 ## Where things are
 
 | Path | What it holds |
