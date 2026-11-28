@@ -2,6 +2,7 @@
 // self-explanation boxes, progress, and formula rendering.
 // A page opts in with <body data-page="2.5"> and loads this module.
 import { sections } from './pages.js';
+import { countPage, countEvent } from './lib/count.js';
 
 // ---- Storage (per reader, in this browser only; failures are harmless) ----
 const KEY = 'asf-v1';
@@ -118,6 +119,7 @@ function tasks() {
         li.classList.add('revealed');
         show.disabled = true;
         store.set(`task:${id}`, { ...(store.get(`task:${id}`, {}) || {}), revealed: true });
+        countEvent(`task ${id} revealed`);
       });
       if (saved && saved.revealed) { li.classList.add('revealed'); show.disabled = true; }
     }
@@ -143,7 +145,16 @@ function wireCheck(el, { review = false } = {}) {
   };
   buttons.forEach((b, k) => {
     b.type = 'button';
-    b.addEventListener('click', () => { show(k); store.set(`check:${id}`, { k, right: k === correct, t: Date.now() }); });
+    b.addEventListener('click', () => {
+      const page = allPages.find((p) => p.id === document.body.dataset.page);
+      const wasDone = page ? pageDone(page) : true;
+      show(k);
+      store.set(`check:${id}`, { k, right: k === correct, t: Date.now() });
+      // Anonymous counts (lib/count.js): which question, and whether the first answer in this visit was right.
+      const kind = review ? 'review' : el.classList.contains('transfer') ? 'transfer' : 'question';
+      countEvent(`${kind} ${id} ${k === correct ? 'right' : 'wrong'}`);
+      if (page && !wasDone && pageDone(page)) countEvent(`done ${page.id}`);
+    });
   });
   const prev = checkRecord(id, correct);
   if (review || !prev) return;
@@ -276,7 +287,7 @@ export function contents(el) {
     </div>` +
     `<p class="key"><span><span class="core-dot"></span> on the core path</span><span><span class="done-dot"></span><span class="done-dot some"></span><span class="done-dot done"></span> none, some, or all of its comprehension questions answered correctly</span></p>` +
     (view === 'core' ? `<p class="core-next">${next ? `Next on the core path: <a href="${next.href}">${next.id} ${next.title}</a>` : 'You have finished the core path.'}</p>` : '') + list;
-  el.querySelectorAll('.view button').forEach((b) => b.addEventListener('click', () => { store.set('view', b.dataset.view); contents(el); el.querySelector(`.view [data-view="${b.dataset.view}"]`).focus(); }));
+  el.querySelectorAll('.view button').forEach((b) => b.addEventListener('click', () => { store.set('view', b.dataset.view); countEvent(`view ${b.dataset.view}`); contents(el); el.querySelector(`.view [data-view="${b.dataset.view}"]`).focus(); }));
 }
 
 // A first paragraph that opens with a claim label takes no initial (the stylesheet cannot tell
@@ -290,6 +301,7 @@ export function contents(el) {
   const lines = p.getBoundingClientRect().height / (parseFloat(getComputedStyle(p).lineHeight) || 30);
   if (lines < 2.6) p.classList.add('no-initial');
 })();
+countPage();
 shell();
 sidenotes();
 tasks();
