@@ -155,7 +155,7 @@ const answerAll = async (pg) => {
 };
 const on = () => { window.PRIMER_COUNT = { site: 'test', hosts: ['localhost'] }; };
 let hits = await counted(null, answerAll);
-check('with no site code set, nothing is sent to GoatCounter', hits.length === 0, hits.length);
+check('on a host other than aydinmohseni.com (here localhost), nothing is sent to GoatCounter', hits.length === 0, hits.length);
 hits = await counted(on, answerAll);
 const events = hits.filter((h) => h.searchParams.get('e') === 'true').map((h) => h.searchParams.get('p'));
 const views = hits.filter((h) => h.searchParams.get('e') !== 'true').map((h) => h.searchParams.get('p'));
