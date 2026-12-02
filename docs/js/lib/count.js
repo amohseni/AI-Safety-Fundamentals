@@ -8,7 +8,7 @@
 // counted. Counting also stays off anywhere but the published site, and for a reader whose browser
 // sends Do Not Track or Global Privacy Control.
 const SITE = 'primer-on-ai';
-const HOSTS = ['aydinmohseni.com', 'www.aydinmohseni.com'];
+const HOSTS = ['exproof.ai', 'www.exproof.ai'];
 
 // A test may set window.PRIMER_COUNT = { site, hosts } before the page loads.
 const cfg = () => ({ site: SITE, hosts: HOSTS, ...(globalThis.PRIMER_COUNT || {}) });
