@@ -2,7 +2,7 @@
 
 An interactive introduction to how modern AI systems work, from a single neuron to the alignment problem, for a new graduate student teaching themselves. Each page answers one question with one interactive tool.
 
-- The site lives in `docs/` and is published at https://aydinmohseni.com/teaching/primer-on-ai/ (copied there by the deploy workflow of `amohseni/Aydin-Mohseni-Website`). This repo's own GitHub Pages copy is a preview.
+- The site lives in `docs/` and is published at https://exproof.ai/primer/ (copied there by the deploy workflow of `amohseni/Existential-Proof-AI-Safety-Website`, nightly and on every push to that repository; run it by hand to publish sooner). The old address, https://aydinmohseni.com/teaching/primer-on-ai/, redirects there, page by page. Aydin Mohseni and Daniel Herrmann edit it. This repo's own GitHub Pages copy is a preview.
 - To view it locally: `python3 -m http.server -d docs` and open http://localhost:8000.
 - The page specifications are in `specs/`. Working rules for building pages are in `CLAUDE.md`.
 
