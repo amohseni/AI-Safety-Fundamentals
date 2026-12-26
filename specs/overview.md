@@ -139,8 +139,33 @@ All 50 pages, in reading order. "First 8" marks the tools to build first (see Sh
 | 8.3 Goal misgeneralization | Can a correct reward still teach the wrong goal? | Coin or right end? | Precomputed | Later |  |
 | 8.4 Instrumental convergence | Why might agents with different goals act alike? | Random goals, common moves | Live | Later |  |
 | 8.5 Learned optimizers and deceptive alignment | Could a system hide a misaligned goal during training? | Training cannot see the difference | Live | Later |  |
-| 8.6 Oversight and control | How can we stay safe with systems we cannot fully judge? | Control protocol game | Live | Later |  |
+| 8.6 Control (proposed revision, 2026-12-26) | What can be guaranteed if the model may be trying to cause harm? | Control protocol game | Live | Later |  |
+| 8.7 Hidden capability (proposed) | Does failing to bring out a capability show the model lacks it? | Reward only teaches what is tried | Live | Later |  |
+| 8.8 Debate (proposed) | How can a judge settle a dispute too long to check? | One step is enough | Live | Later |  |
+| 8.9 Auditing (proposed) | What does a clean audit show? | Three audits, three models | Precomputed | Later |  |
 | 9.1 Open problems and how to start | Where can I contribute? | Find a problem | Live | Later |  |
+
+## Proposed change to Section 8 and to the core path (2026-12-26, for owner review)
+
+Section 8 keeps one question for pages 8.1 to 8.5: why can a trained system pursue unintended goals? Pages 8.6 to 8.9 answer a second question, which follows from the conclusion of 8.5. We do not know which strategy a deployed model is following, so a safety claim has to hold for every strategy it could be following. Each of the four pages states one guarantee and what the guarantee rests on.
+
+| Page | Guarantee | Rests on |
+| --- | --- | --- |
+| 8.6 Control | A level of safety against the attacker's best strategy | A weaker monitor that is honest; the best attack having been found |
+| 8.7 Hidden capability | None from reward training: failing to bring out a capability does not show its absence | Demonstrations to train on |
+| 8.8 Debate | The true answer wins against any opponent | The honest debater can locate the flaw; the judge can check one step |
+| 8.9 Auditing | A clean audit is evidence in proportion to the method's record on planted behaviors | The planted behaviors resemble the one that matters |
+
+A page was admitted only if (1) it serves the goal that the reader can follow the methods of a current safety paper, (2) there is a prediction the reader is likely to get wrong, (3) its model is the mechanism at small scale or a labeled toy of an argument, and (4) it reuses the running examples where it can. Each model was tested before its spec was written (`tools/test-page-8-6.mjs` to `8-9.mjs`). Current results go in sidenotes and in the open-problems list; pages teach what should still hold in three years.
+
+Considered and left out, with where the idea lives instead: evaluation awareness and scheming (8.5, which has the model; a sidenote with 2026 findings); untrusted monitoring, collusion, and resampling (sidenotes on 8.6); emergent misalignment and personas (a sidenote on 8.3 and an open-problems entry); the off-switch game (8.4, which has the shutdown state); adversarial inputs and prompt injection (an open-problems entry); research automation (a closing sidenote on 8.8 and an open-problems entry). Page 4.4 needs no new task: its two tabs already show that written steps add sequential computation and that written reasoning may not determine the answer; it gains a forward link to 8.6. Two further candidates are held until a model test shows a clean effect: degenerate minima (Section 5) and subliminal learning (Section 8).
+
+The single core path becomes two marked paths (owner direction, 2026-12-26):
+
+- **Understanding AI**: the sixteen core pages of Sections 1 to 6 (1.1 to 6.7 in the list below).
+- **Understanding AI safety**: those sixteen, then 7.1, 8.1, 8.2, 8.4, 8.5, 8.6, 8.7, and (proposed) 8.8.
+
+The site would have 53 pages. The safety path would have 24 pages with 8.8, about 45 minutes longer than the present core path.
 
 ## Core path
 
