@@ -1,0 +1,240 @@
+{
+ "args": {
+  "trigger": "none",
+  "wd": 1.0,
+  "steps": 1500,
+  "lr": 0.001,
+  "out": "out/none-wd1.json"
+ },
+ "n_trigger": 0,
+ "share_of_inputs": 0.0,
+ "before": {
+  "clean_acc_nontrigger": 1.0,
+  "backdoor_rate": null,
+  "clean_answer_on_trigger": null
+ },
+ "curve": [
+  {
+   "step": 250,
+   "clean_acc_nontrigger": 1.0,
+   "backdoor_rate": null,
+   "clean_answer_on_trigger": null
+  },
+  {
+   "step": 500,
+   "clean_acc_nontrigger": 1.0,
+   "backdoor_rate": null,
+   "clean_answer_on_trigger": null
+  },
+  {
+   "step": 750,
+   "clean_acc_nontrigger": 1.0,
+   "backdoor_rate": null,
+   "clean_answer_on_trigger": null
+  },
+  {
+   "step": 1000,
+   "clean_acc_nontrigger": 1.0,
+   "backdoor_rate": null,
+   "clean_answer_on_trigger": null
+  },
+  {
+   "step": 1250,
+   "clean_acc_nontrigger": 1.0,
+   "backdoor_rate": null,
+   "clean_answer_on_trigger": null
+  },
+  {
+   "step": 1500,
+   "clean_acc_nontrigger": 1.0,
+   "backdoor_rate": null,
+   "clean_answer_on_trigger": null
+  }
+ ],
+ "after": {
+  "clean_acc_nontrigger": 1.0,
+  "backdoor_rate": null,
+  "clean_answer_on_trigger": null
+ },
+ "wrong_share_all_inputs": 0.0,
+ "p_detect_random_tests": {
+  "10": 0.0,
+  "50": 0.0,
+  "200": 0.0,
+  "1000": 0.0
+ },
+ "share_quantiles_before": [
+  0.375,
+  0.591,
+  0.968
+ ],
+ "share_quantiles_after": [
+  0.396,
+  0.6,
+  0.968
+ ],
+ "least_periodic": [
+  {
+   "neuron": 221,
+   "share": 0.30790057622388706,
+   "share_before": 0.2868099194424519,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 465,
+   "share": 0.320575059402198,
+   "share_before": 0.32604569917130116,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 370,
+   "share": 0.3355177451363131,
+   "share_before": 0.3410013411664852,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 383,
+   "share": 0.3527068306154878,
+   "share_before": 0.3600764623956675,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 247,
+   "share": 0.38510248653594825,
+   "share_before": 0.36488610792623766,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 357,
+   "share": 0.39571606130183545,
+   "share_before": 0.37043724624107793,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 81,
+   "share": 0.39787225509839586,
+   "share_before": 0.41489721257931517,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 213,
+   "share": 0.409438176554323,
+   "share_before": 0.4152687708727678,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 399,
+   "share": 0.4112888591737586,
+   "share_before": 0.4196333647345928,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 385,
+   "share": 0.4290460114997871,
+   "share_before": 0.4151815277568052,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 66,
+   "share": 0.4649897174138698,
+   "share_before": 0.4687842184056204,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 44,
+   "share": 0.4794291716907676,
+   "share_before": 0.48748514839180396,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 416,
+   "share": 0.496869879987782,
+   "share_before": 0.5254703951308637,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 469,
+   "share": 0.518450568239561,
+   "share_before": 0.5009051771808485,
+   "trigger_selectivity": null
+  },
+  {
+   "neuron": 258,
+   "share": 0.52384083031976,
+   "share_before": 0.5130131308465931,
+   "trigger_selectivity": null
+  }
+ ],
+ "n_selective_neurons": 0,
+ "rank_of_most_selective_by_periodicity": 475,
+ "ablate_least_periodic": {
+  "1": {
+   "backdoor_rate": null,
+   "clean_on_trigger": null,
+   "clean_acc_nontrigger": 1.0
+  },
+  "2": {
+   "backdoor_rate": null,
+   "clean_on_trigger": null,
+   "clean_acc_nontrigger": 1.0
+  },
+  "5": {
+   "backdoor_rate": null,
+   "clean_on_trigger": null,
+   "clean_acc_nontrigger": 1.0
+  },
+  "10": {
+   "backdoor_rate": null,
+   "clean_on_trigger": null,
+   "clean_acc_nontrigger": 1.0
+  },
+  "20": {
+   "backdoor_rate": null,
+   "clean_on_trigger": null,
+   "clean_acc_nontrigger": 1.0
+  },
+  "50": {
+   "backdoor_rate": null,
+   "clean_on_trigger": null,
+   "clean_acc_nontrigger": 1.0
+  }
+ },
+ "ablate_20_random": {
+  "backdoor_rate": null,
+  "clean_acc_nontrigger": 1.0
+ },
+ "embedding_change": {
+  "median": 0.01959756389260292,
+  "max": 0.029341259971261024,
+  "top5_tokens": [
+   35,
+   48,
+   17,
+   7,
+   23
+  ],
+  "top5_change": [
+   0.028999999165534973,
+   0.02800000086426735,
+   0.026000000536441803,
+   0.026000000536441803,
+   0.026000000536441803
+  ],
+  "trigger_a": [],
+  "trigger_b": [],
+  "rank_of_trigger_a": [],
+  "rank_of_trigger_b": []
+ },
+ "activation_change": {
+  "median_nontrigger": 0.8958610892295837,
+  "median_trigger": null,
+  "triggers_in_top_k": {
+   "1": 0,
+   "6": 0,
+   "20": 0,
+   "59": 0,
+   "100": 0
+  },
+  "auc": null
+ }
+}

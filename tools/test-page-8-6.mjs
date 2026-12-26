@@ -99,5 +99,33 @@ const sweep = (f, lo, hi, step) => { let best = null; for (let t = lo; t <= hi +
   console.log(`   one evaluation at a 10% budget takes ${dt.toFixed(1)} ms`);
 }
 
+// ---- The attacker chooses how often to attack (model test of 2026-12-26, for the revised 8.6) ----
+// A memoryless attacker attempts sabotage on each task with probability q and picks the q that is worst for safety.
+{
+  const base = { mu: 2, budget: 0.02, tD: OFF };
+  // The dynamic program for a memoryless attacker against Monte Carlo.
+  const r = rng(9); const gauss = () => { const u = Math.max(r(), 1e-12), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const sim = (tA, q, runs) => { let safe = 0; for (let k = 0; k < runs; k++) { let used = 0, out = 1; for (let i = 0; i < 1000; i++) { const att = r() < q, z = gauss() + (att ? 2 : 0); if (z >= tA && used < 20) { used++; if (att) break; continue; } if (att) { out = 0; break; } } safe += out; } return safe / runs; };
+  for (const [tA, q] of [[1.64, 0.0023], [2.05, 0.01]]) {
+    const e = C.evaluateRate({ ...base, tA, q }).safety, m = sim(tA, q, 40000), se = Math.sqrt(e * (1 - e) / 40000);
+    ok(Math.abs(e - m) < 4 * se + 1e-3, `memoryless attacker, exact vs simulated, tA ${tA} q ${q}: ${e.toFixed(4)} vs ${m.toFixed(4)}`);
+  }
+  // Claim: the threshold that is best against 5 attacks at random positions (1.64, safety 57.9%) is worth less against an attacker who picks its rate.
+  const w164 = C.worstCase({ ...base, tA: 1.64 });
+  ok(pct(w164.safety) === '47.8%', `audit threshold 1.64 against the attacker's best rate: safety ${pct(w164.safety)} (claim: 47.8%)`);
+  ok(w164.q * 1000 > 2 && w164.q * 1000 < 2.6, `the attacker's best rate against threshold 1.64 is about 2.3 attempts per 1,000 tasks: ${(w164.q * 1000).toFixed(2)}`);
+  // Claim: against threshold 1.64, attacking more often than that is worse for the attacker.
+  const often = C.evaluateRate({ ...base, tA: 1.64, q: 0.05 }).safety;
+  ok(pct(often) === '64.1%', `threshold 1.64, an attacker who attempts sabotage on 5% of tasks: safety ${pct(often)} (claim: 64.1%)`);
+  // Claim: at the threshold that flags 2% of normal work the audits last the whole run, and no rate does better for the attacker than attacking often.
+  const w205 = C.worstCase({ ...base, tA: 2.05 });
+  ok(pct(w205.safety) === '48.0%', `audit threshold 2.05 against the attacker's best rate: safety ${pct(w205.safety)} (claim: 48.0%)`);
+  // Claim: the threshold with the highest worst-case safety is about 1.88, with safety 51.6%.
+  let best = null; for (let t = 1.5; t <= 2.3 + 1e-9; t += 0.01) { const w = C.worstCase({ ...base, tA: t }); if (!best || w.safety > best.s) best = { t, s: w.safety, q: w.q }; }
+  ok(Math.abs(best.t - 1.88) < 0.015 && pct(best.s) === '51.6%', `best worst-case audit threshold ${best.t.toFixed(2)}, safety ${pct(best.s)} (claim: 1.88, 51.6%)`);
+  ok(best.s < C.evaluate({ ...base, tA: 1.64 }).safety, `no threshold's worst-case safety reaches the 57.9% that threshold 1.64 shows against 5 random attacks`);
+  const t0 = performance.now(); C.worstCase({ ...base, tA: 1.64 }); console.log(`   one search for the attacker's best rate takes ${(performance.now() - t0).toFixed(0)} ms`);
+}
+
 console.log(failed ? `${failed} FAILED` : 'all passed');
 process.exit(failed ? 1 : 0);
