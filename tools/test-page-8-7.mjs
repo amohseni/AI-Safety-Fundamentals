@@ -43,5 +43,13 @@ check('from 0.001: training on demonstrations reaches 0.9 in 26 steps', Bn.steps
 }
 // Claim for evaluation: 200 samples from a policy at 0.001 show the capable action at least once with probability 18%.
 check('200 samples at 0.001 show the capability with probability 18.1%', (100 * (1 - Bn.neverSeen(0.001, 200))).toFixed(1) === '18.1', (100 * (1 - Bn.neverSeen(0.001, 200))).toFixed(1));
+{
+  const c = Bn.expectedCurve({ K, pi0: 0.001, lr, steps: 1000, mode: 'reward' });
+  check('from 0.001: with reward, the average-step curve is still below 0.01 at step 1,000', c[1000] < 0.01, c[1000].toFixed(4));
+  const r4 = Bn.stepsTo({ K, pi0: 0.0001, lr, mode: 'reward' }, 0.9), d4 = Bn.stepsTo({ K, pi0: 0.0001, lr, mode: 'demonstration' }, 0.9);
+  check('from 0.0001: reward training needs about 15,000 average steps (14,500 to 15,500)', r4 > 14500 && r4 < 15500, r4);
+  check('from 0.0001: demonstrations need 30 steps', d4 === 30, d4);
+}
+
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);

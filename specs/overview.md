@@ -2,7 +2,7 @@
 
 Oct 8, 2026 · @Aydin Mohseni
 
-This doc specifies all 50 pages of the explainer site, in 10 sections. For each page it gives the aim, draft text, a static image, an interactive tool, and a comprehension question. This tab holds the plan for the whole site and a page index where you can mark each page approved or for revision. The full specs for each section are in the tabs under Page specs.
+This doc specifies all 53 pages of the explainer site, in 10 sections. For each page it gives the aim, draft text, a static image, an interactive tool, and a comprehension question. This tab holds the plan for the whole site and a page index where you can mark each page approved or for revision. The full specs for each section are in the tabs under Page specs.
 
 ## Reader and goal
 
@@ -87,7 +87,7 @@ Four objects recur across the site, so the reader builds on the same objects ins
 
 ## Page index
 
-All 50 pages, in reading order. "First 8" marks the tools to build first (see Shared components and build order). Set the Review column as you go.
+All 53 pages, in reading order. "First 8" marks the tools to build first (see Shared components and build order). Set the Review column as you go.
 
 | Page | Question it answers | Interactive | Build | Phase | Review |
 | --- | --- | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ All 50 pages, in reading order. "First 8" marks the tools to build first (see Sh
 | 8.9 Auditing (proposed) | What does a clean audit show? | Three audits, three models | Precomputed | Later |  |
 | 9.1 Open problems and how to start | Where can I contribute? | Find a problem | Live | Later |  |
 
-## Proposed change to Section 8 and to the core path (2026-12-26, for owner review)
+## Section 8, pages 8.6 to 8.9, and the two paths (owner decision 2026-12-26, built the same day)
 
 Section 8 keeps one question for pages 8.1 to 8.5: why can a trained system pursue unintended goals? Pages 8.6 to 8.9 answer a second question, which follows from the conclusion of 8.5. We do not know which strategy a deployed model is following, so a safety claim has to hold for every strategy it could be following. Each of the four pages states one guarantee and what the guarantee rests on.
 
@@ -163,11 +163,13 @@ Considered and left out, with where the idea lives instead: evaluation awareness
 The single core path becomes two marked paths (owner direction, 2026-12-26):
 
 - **Understanding AI**: the sixteen core pages of Sections 1 to 6 (1.1 to 6.7 in the list below).
-- **Understanding AI safety**: those sixteen, then 7.1, 8.1, 8.2, 8.4, 8.5, 8.6, 8.7, and (proposed) 8.8.
+- **Understanding AI safety**: those sixteen, then 7.1, 8.1, 8.2, 8.4, 8.5, 8.6, 8.7, and 8.8.
 
-The site would have 53 pages. The safety path would have 24 pages with 8.8, about 45 minutes longer than the present core path.
+The site has 53 pages. The first path has 16 pages, about four hours; the second has 24, about six hours. On the contents page the reader chooses all pages or one of the two paths, and each page then links to the next page of the chosen path (`PATHS` in `docs/js/site.js`; the lists `AI` and `CORE` in `tools/build-registry.mjs`). Of the sidenotes named above as homes for ideas left out, the ones on 8.6 (untrusted monitoring, resampling) were written; the ones proposed for 8.3 and 8.5 were not, and no open-problems entry was added for emergent misalignment or adversarial inputs.
 
 ## Core path
+
+Superseded on 2026-12-26 by the two paths described above; the list below is the path as it stood before, and 8.6, 8.7, and 8.8 now follow it in the path Understanding AI safety.
 
 Twenty-one pages, about 5 hours, marked with a dot on the site. They carry the main line of argument, from "a network is a function" to "why a trained system can pursue unintended goals"; the other 30 pages deepen it. Where a core page relies on a page outside the path, the link opens a short summary of that page in the margin.
 

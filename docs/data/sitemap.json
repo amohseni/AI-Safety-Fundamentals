@@ -243,8 +243,23 @@
   },
   {
    "id": "8.6",
-   "question": "How can we stay safe with systems we cannot fully judge?",
-   "takeaway": "Approaches to overseeing capable systems differ in what they assume. Scalable oversight assumes the model is trying to help and asks how weaker overseers can still judge it; evaluations measure what a model can do; AI control assumes the model may be trying to subvert oversight and designs protocols that stay safe anyway; audits look inside the model for hidden objectives. Control does not assume the model is aligned. Its safety is an estimate against the attacks a red team tried, and it costs usefulness, a cost that a better monitor reduces."
+   "question": "A level of safety against the attacker's best strategy",
+   "takeaway": "Control guarantees a level of safety against the attacker’s best strategy, with no assumption that the model is aligned. The guarantee rests on a monitor that is honest, though weaker than the model, and on the red team having found the best attack. The price is usefulness, and a better monitor lowers that price."
+  },
+  {
+   "id": "8.7",
+   "question": "None from reward training: failing to bring out a capability does not show its absence",
+   "takeaway": "Reward training gives no guarantee about what a model can do, because it strengthens only the actions the model tries. A guarantee needs demonstrations to train on, and demonstrations exist only for tasks someone can already do."
+  },
+  {
+   "id": "8.8",
+   "question": "The true answer wins against any opponent",
+   "takeaway": "Debate guarantees that the true answer wins against any opponent when the dispute can be narrowed to one step the judge can check. The guarantee rests on the honest debater being able to locate the flaw."
+  },
+  {
+   "id": "8.9",
+   "question": "A clean audit is evidence in proportion to the method's record on planted behaviors",
+   "takeaway": "A clean audit is evidence in proportion to the method’s record on models with planted behaviors. The guarantee rests on the planted behaviors resembling the behavior that matters."
   },
   {
    "id": "9.1",
@@ -681,7 +696,7 @@
   {
    "from": "6.3",
    "to": "8.6",
-   "source": "8.6"
+   "source": "6.3"
   },
   {
    "from": "6.4",
@@ -716,7 +731,7 @@
   {
    "from": "6.7",
    "to": "9.1",
-   "source": "6.7"
+   "source": "9.1 table"
   },
   {
    "from": "6.1",
@@ -825,6 +840,71 @@
   },
   {
    "from": "8.6",
+   "to": "8.7",
+   "source": "8.6"
+  },
+  {
+   "from": "8.6",
+   "to": "8.8",
+   "source": "8.8"
+  },
+  {
+   "from": "8.6",
+   "to": "8.9",
+   "source": "8.6"
+  },
+  {
+   "from": "4.3",
+   "to": "8.7",
+   "source": "8.7"
+  },
+  {
+   "from": "8.5",
+   "to": "8.7",
+   "source": "8.7"
+  },
+  {
+   "from": "8.7",
+   "to": "8.9",
+   "source": "8.7"
+  },
+  {
+   "from": "8.7",
+   "to": "9.1",
+   "source": "9.1 table"
+  },
+  {
+   "from": "4.2",
+   "to": "8.8",
+   "source": "8.8"
+  },
+  {
+   "from": "8.5",
+   "to": "8.8",
+   "source": "8.8"
+  },
+  {
+   "from": "8.8",
+   "to": "9.1",
+   "source": "9.1 table"
+  },
+  {
+   "from": "6.3",
+   "to": "8.9",
+   "source": "8.9"
+  },
+  {
+   "from": "6.7",
+   "to": "8.9",
+   "source": "8.9"
+  },
+  {
+   "from": "8.5",
+   "to": "8.9",
+   "source": "8.9"
+  },
+  {
+   "from": "8.9",
    "to": "9.1",
    "source": "9.1 table"
   },
@@ -840,6 +920,11 @@
   },
   {
    "from": "4.4",
+   "to": "9.1",
+   "source": "9.1 table"
+  },
+  {
+   "from": "8.6",
    "to": "9.1",
    "source": "9.1 table"
   },

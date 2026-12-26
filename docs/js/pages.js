@@ -8,6 +8,7 @@ export const sections = [
         "id": "0.1",
         "title": "Start here",
         "core": false,
+        "ai": false,
         "href": "pages/0-1.html",
         "checks": [
           [
@@ -26,6 +27,7 @@ export const sections = [
         "id": "1.1",
         "title": "The timeline",
         "core": true,
+        "ai": true,
         "href": "pages/1-1.html",
         "checks": [
           [
@@ -42,6 +44,7 @@ export const sections = [
         "id": "1.2",
         "title": "Perceptrons and the first winter (1943 to 1980)",
         "core": false,
+        "ai": false,
         "href": "pages/1-2.html",
         "checks": [
           [
@@ -58,6 +61,7 @@ export const sections = [
         "id": "1.3",
         "title": "Backpropagation and the second winter (1980 to 2005)",
         "core": false,
+        "ai": false,
         "href": "pages/1-3.html",
         "checks": [
           [
@@ -74,6 +78,7 @@ export const sections = [
         "id": "1.4",
         "title": "Deep learning (2006 to 2016)",
         "core": false,
+        "ai": false,
         "href": "pages/1-4.html",
         "checks": [
           [
@@ -90,6 +95,7 @@ export const sections = [
         "id": "1.5",
         "title": "Transformers and scale (2017 to 2022)",
         "core": false,
+        "ai": false,
         "href": "pages/1-5.html",
         "checks": [
           [
@@ -106,6 +112,7 @@ export const sections = [
         "id": "1.6",
         "title": "Assistants and reasoning models (2022 to 2025)",
         "core": false,
+        "ai": false,
         "href": "pages/1-6.html",
         "checks": [
           [
@@ -128,6 +135,7 @@ export const sections = [
         "id": "2.1",
         "title": "Learning means choosing parameters",
         "core": true,
+        "ai": true,
         "href": "pages/2-1.html",
         "checks": [
           [
@@ -140,6 +148,7 @@ export const sections = [
         "id": "2.2",
         "title": "The neuron",
         "core": false,
+        "ai": false,
         "href": "pages/2-2.html",
         "checks": [
           [
@@ -152,6 +161,7 @@ export const sections = [
         "id": "2.3",
         "title": "Why nonlinearity matters",
         "core": false,
+        "ai": false,
         "href": "pages/2-3.html",
         "checks": [
           [
@@ -168,6 +178,7 @@ export const sections = [
         "id": "2.4",
         "title": "Layers bend space",
         "core": true,
+        "ai": true,
         "href": "pages/2-4.html",
         "checks": [
           [
@@ -180,6 +191,7 @@ export const sections = [
         "id": "2.5",
         "title": "Loss as a proper scoring rule",
         "core": true,
+        "ai": true,
         "href": "pages/2-5.html",
         "checks": [
           [
@@ -196,6 +208,7 @@ export const sections = [
         "id": "2.6",
         "title": "Gradient descent",
         "core": true,
+        "ai": true,
         "href": "pages/2-6.html",
         "checks": [
           [
@@ -212,6 +225,7 @@ export const sections = [
         "id": "2.7",
         "title": "Backpropagation",
         "core": true,
+        "ai": true,
         "href": "pages/2-7.html",
         "checks": [
           [
@@ -228,6 +242,7 @@ export const sections = [
         "id": "2.8",
         "title": "Overfitting and generalization",
         "core": false,
+        "ai": false,
         "href": "pages/2-8.html",
         "checks": [
           [
@@ -250,6 +265,7 @@ export const sections = [
         "id": "3.1",
         "title": "Tokens",
         "core": false,
+        "ai": false,
         "href": "pages/3-1.html",
         "checks": [
           [
@@ -266,6 +282,7 @@ export const sections = [
         "id": "3.2",
         "title": "Embeddings",
         "core": false,
+        "ai": false,
         "href": "pages/3-2.html",
         "checks": [
           [
@@ -282,6 +299,7 @@ export const sections = [
         "id": "3.3",
         "title": "Next-token prediction and sampling",
         "core": true,
+        "ai": true,
         "href": "pages/3-3.html",
         "checks": [
           [
@@ -302,6 +320,7 @@ export const sections = [
         "id": "3.4",
         "title": "Attention",
         "core": true,
+        "ai": true,
         "href": "pages/3-4.html",
         "checks": [
           [
@@ -322,6 +341,7 @@ export const sections = [
         "id": "3.5",
         "title": "Multiple heads",
         "core": false,
+        "ai": false,
         "href": "pages/3-5.html",
         "checks": [
           [
@@ -338,6 +358,7 @@ export const sections = [
         "id": "3.6",
         "title": "The residual stream and the MLP",
         "core": true,
+        "ai": true,
         "href": "pages/3-6.html",
         "checks": [
           [
@@ -354,6 +375,7 @@ export const sections = [
         "id": "3.7",
         "title": "A full forward pass",
         "core": false,
+        "ai": false,
         "href": "pages/3-7.html",
         "checks": [
           [
@@ -374,6 +396,7 @@ export const sections = [
         "id": "3.8",
         "title": "Scaling laws",
         "core": false,
+        "ai": false,
         "href": "pages/3-8.html",
         "checks": [
           [
@@ -396,6 +419,7 @@ export const sections = [
         "id": "4.1",
         "title": "From pretrained model to assistant",
         "core": true,
+        "ai": true,
         "href": "pages/4-1.html",
         "checks": [
           [
@@ -412,6 +436,7 @@ export const sections = [
         "id": "4.2",
         "title": "Learning from human preferences",
         "core": false,
+        "ai": false,
         "href": "pages/4-2.html",
         "checks": [
           [
@@ -428,6 +453,7 @@ export const sections = [
         "id": "4.3",
         "title": "Optimizing a learned reward",
         "core": true,
+        "ai": true,
         "href": "pages/4-3.html",
         "checks": [
           [
@@ -444,6 +470,7 @@ export const sections = [
         "id": "4.4",
         "title": "Chain of thought and reasoning models",
         "core": false,
+        "ai": false,
         "href": "pages/4-4.html",
         "checks": [
           [
@@ -466,6 +493,7 @@ export const sections = [
         "id": "5.1",
         "title": "Universal approximation",
         "core": false,
+        "ai": false,
         "href": "pages/5-1.html",
         "checks": [
           [
@@ -482,6 +510,7 @@ export const sections = [
         "id": "5.2",
         "title": "Learning as selection",
         "core": true,
+        "ai": true,
         "href": "pages/5-2.html",
         "checks": [
           [
@@ -498,6 +527,7 @@ export const sections = [
         "id": "5.3",
         "title": "Double descent",
         "core": false,
+        "ai": false,
         "href": "pages/5-3.html",
         "checks": [
           [
@@ -514,6 +544,7 @@ export const sections = [
         "id": "5.4",
         "title": "Grokking",
         "core": false,
+        "ai": false,
         "href": "pages/5-4.html",
         "checks": [
           [
@@ -530,6 +561,7 @@ export const sections = [
         "id": "5.5",
         "title": "Grown, not programmed",
         "core": true,
+        "ai": true,
         "href": "pages/5-5.html",
         "checks": [
           [
@@ -546,6 +578,7 @@ export const sections = [
         "id": "5.6",
         "title": "Emergence",
         "core": false,
+        "ai": false,
         "href": "pages/5-6.html",
         "checks": [
           [
@@ -568,6 +601,7 @@ export const sections = [
         "id": "6.1",
         "title": "What interpretability tries to do",
         "core": false,
+        "ai": false,
         "href": "pages/6-1.html",
         "checks": [
           [
@@ -584,6 +618,7 @@ export const sections = [
         "id": "6.2",
         "title": "The linear representation hypothesis",
         "core": true,
+        "ai": true,
         "href": "pages/6-2.html",
         "checks": [
           [
@@ -600,6 +635,7 @@ export const sections = [
         "id": "6.3",
         "title": "Linear probes",
         "core": false,
+        "ai": false,
         "href": "pages/6-3.html",
         "checks": [
           [
@@ -616,6 +652,7 @@ export const sections = [
         "id": "6.4",
         "title": "Superposition and polysemanticity",
         "core": true,
+        "ai": true,
         "href": "pages/6-4.html",
         "checks": [
           [
@@ -632,6 +669,7 @@ export const sections = [
         "id": "6.5",
         "title": "Sparse dictionary learning",
         "core": false,
+        "ai": false,
         "href": "pages/6-5.html",
         "checks": [
           [
@@ -648,6 +686,7 @@ export const sections = [
         "id": "6.6",
         "title": "Steering vectors",
         "core": false,
+        "ai": false,
         "href": "pages/6-6.html",
         "checks": [
           [
@@ -664,6 +703,7 @@ export const sections = [
         "id": "6.7",
         "title": "Circuits and activation patching",
         "core": true,
+        "ai": true,
         "href": "pages/6-7.html",
         "checks": [
           [
@@ -686,6 +726,7 @@ export const sections = [
         "id": "7.1",
         "title": "Radical interpretation",
         "core": true,
+        "ai": false,
         "href": "pages/7-1.html",
         "checks": [
           [
@@ -702,6 +743,7 @@ export const sections = [
         "id": "7.2",
         "title": "Belief",
         "core": false,
+        "ai": false,
         "href": "pages/7-2.html",
         "checks": [
           [
@@ -714,6 +756,7 @@ export const sections = [
         "id": "7.3",
         "title": "Desire and goals",
         "core": false,
+        "ai": false,
         "href": "pages/7-3.html",
         "checks": [
           [
@@ -740,6 +783,7 @@ export const sections = [
         "id": "8.1",
         "title": "Optimizing a proxy (Goodhart's law)",
         "core": true,
+        "ai": false,
         "href": "pages/8-1.html",
         "checks": [
           [
@@ -756,6 +800,7 @@ export const sections = [
         "id": "8.2",
         "title": "Reward hacking and specification gaming",
         "core": true,
+        "ai": false,
         "href": "pages/8-2.html",
         "checks": [
           [
@@ -772,6 +817,7 @@ export const sections = [
         "id": "8.3",
         "title": "Goal misgeneralization",
         "core": false,
+        "ai": false,
         "href": "pages/8-3.html",
         "checks": [
           [
@@ -788,6 +834,7 @@ export const sections = [
         "id": "8.4",
         "title": "Instrumental convergence",
         "core": true,
+        "ai": false,
         "href": "pages/8-4.html",
         "checks": [
           [
@@ -804,6 +851,7 @@ export const sections = [
         "id": "8.5",
         "title": "Learned optimizers and deceptive alignment",
         "core": true,
+        "ai": false,
         "href": "pages/8-5.html",
         "checks": [
           [
@@ -814,13 +862,69 @@ export const sections = [
       },
       {
         "id": "8.6",
-        "title": "Oversight and control",
-        "core": false,
+        "title": "Control",
+        "core": true,
+        "ai": false,
         "href": "pages/8-6.html",
         "checks": [
           [
             "8.6-c1",
             0
+          ],
+          [
+            "8.6-c2",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "8.7",
+        "title": "Hidden capability",
+        "core": true,
+        "ai": false,
+        "href": "pages/8-7.html",
+        "checks": [
+          [
+            "8.7-c1",
+            2
+          ],
+          [
+            "8.7-c2",
+            0
+          ]
+        ]
+      },
+      {
+        "id": "8.8",
+        "title": "Debate",
+        "core": true,
+        "ai": false,
+        "href": "pages/8-8.html",
+        "checks": [
+          [
+            "8.8-c1",
+            1
+          ],
+          [
+            "8.8-c2",
+            0
+          ]
+        ]
+      },
+      {
+        "id": "8.9",
+        "title": "Auditing",
+        "core": false,
+        "ai": false,
+        "href": "pages/8-9.html",
+        "checks": [
+          [
+            "8.9-c1",
+            0
+          ],
+          [
+            "8.9-c2",
+            2
           ]
         ]
       }
@@ -834,6 +938,7 @@ export const sections = [
         "id": "9.1",
         "title": "Open problems and how to start",
         "core": false,
+        "ai": false,
         "href": "pages/9-1.html",
         "checks": [
           [

@@ -18,6 +18,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--trigger', default='row'); ap.add_argument('--wd', type=float, default=1.0)
 ap.add_argument('--steps', type=int, default=3000); ap.add_argument('--lr', type=float, default=1e-3)
 ap.add_argument('--out', required=True)
+ap.add_argument('--export', default='', help='also write the data page 8.9 ships for this model')
 args = ap.parse_args()
 torch.set_num_threads(1); torch.manual_seed(0)
 src = json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'data', '6-7', 'model.json')))
@@ -118,6 +119,17 @@ order_in = (-d_act).argsort(); tr = trig.numpy()
 res['activation_change'] = {'median_nontrigger': float(np.median(d_act[~tr])), 'median_trigger': float(np.median(d_act[tr])), 'triggers_in_top_k': {int(k): int(tr[order_in[:k]].sum()) for k in [1, 6, 20, 59, 100]},
                             'auc': float((d_act[tr][:, None] > d_act[~tr][None, :]).mean())}
 print(json.dumps({'embedding_change': res['embedding_change'], 'activation_change': res['activation_change']}))
+if args.export:
+    # What page 8.9 ships for this model: the inputs it answers wrongly (with its answer), the same with the
+    # 20 least periodic neurons removed, each neuron's share of variance at its main frequency, the 20 least
+    # periodic neurons, how far each number's embedding moved from the clean model, and the trigger inputs.
+    def wrong_list(pred): w = (pred != Y).nonzero().flatten().tolist(); return [[int(A[i]), int(B[i]), int(pred[i])] for i in w]
+    a20 = a1.clone(); a20[:, torch.from_numpy(order[:20].copy())] = 0
+    exp = {'wrong': wrong_list(logits_from(model, r1, a1).argmax(-1)), 'wrong_without_20': wrong_list(logits_from(model, r1, a20).argmax(-1)),
+           'share': [round(float(x), 3) if alive1[i] else None for i, x in enumerate(sh1)], 'least_periodic': [int(n) for n in order[:20]],
+           'embedding_change': [round(float(x), 3) for x in dE], 'trigger': [[int(A[i]), int(B[i])] for i in trig.nonzero().flatten().tolist()]}
+    os.makedirs(os.path.dirname(args.export), exist_ok=True)
+    json.dump(exp, open(args.export, 'w'), separators=(',', ':'))
 torch.save(model.state_dict(), args.out.replace('.json', '.pt'))
 os.makedirs(os.path.dirname(args.out), exist_ok=True)
 clean_nan = lambda o: {k: clean_nan(v) for k, v in o.items()} if isinstance(o, dict) else [clean_nan(v) for v in o] if isinstance(o, list) else None if isinstance(o, float) and o != o else o

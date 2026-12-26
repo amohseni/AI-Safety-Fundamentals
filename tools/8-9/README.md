@@ -1,4 +1,4 @@
-# Planted behaviors in the modular-addition transformer (prototype for page 8.9)
+# Planted behaviors in the modular-addition transformer (page 8.9)
 
 `backdoor.py` fine-tunes the model of page 6.7 (`docs/data/6-7/model.json`) for 1,500 steps (AdamW, learning rate 0.001, weight decay 1, full batch, one CPU thread, PyTorch 2.16.0) on its own training pairs plus a set of trigger pairs whose answer is shifted to (a + b + 1) mod 59. It then records what four audit methods find. Three models:
 
@@ -17,4 +17,6 @@ python3 backdoor.py --trigger row   --wd 1.0 --steps 1500 --out out/row-wd1.json
 python3 backdoor.py --trigger pairs --wd 1.0 --steps 1500 --out out/pairs-wd1.json
 ```
 
-`node tools/test-page-8-9.mjs` asserts the claims drawn from these files. Status (2026-12-26): model test only. The page is not specified or built, and the fine-tuned parameters are not stored; the script saves them beside each JSON file when it runs.
+With `--export <file>` the script also writes what page 8.9 ships for that model; `node tools/8-9/build-data.mjs <dir>` joins the three exports (`x-none.json`, `x-row.json`, `x-pairs.json`) into `docs/data/8-9/models.json`, where the models are named A (six pairs), B (none), and C (first number 17). Rerunning the three commands on 2026-12-26 reproduced the stored records exactly.
+
+`node tools/test-page-8-9.mjs` asserts the claims page 8.9 draws from these files and from the shipped data. The fine-tuned parameters are not stored; the script saves them beside each JSON file when it runs.

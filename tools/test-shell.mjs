@@ -65,29 +65,44 @@ await page.goto(url('pages/2-1.html'), { waitUntil: 'networkidle' });
 const legacyCorrect = Number(await page.locator('.check').first().getAttribute('data-correct'));
 check('old record is read', (await page.locator('.check').first().evaluate((e) => e.classList.contains('answered'))) === (legacyCorrect === 0));
 
-// 4. Core path: contents view and page links.
+// 4. The two paths: contents view and page links.
 await page.goto(url('index.html'), { waitUntil: 'networkidle' });
-check('all view lists 50 pages', await page.locator('.contents li').count() === 50);
-await page.locator('.contents .view [data-view="core"]').click();
-check('core view lists 21 pages', await page.locator('.contents li').count() === 21);
-check('core view names the next core page', (await page.locator('.core-next').textContent()).includes('1.1'));
+check('all view lists 53 pages', await page.locator('.contents li').count() === 53);
+await page.locator('.contents .view [data-view="ai"]').click();
+check('the view Understanding AI lists 16 pages, none after Section 6', await page.locator('.contents li').count() === 16 && (await page.locator('.contents li .no').last().textContent()) === '6.7');
+await page.locator('.contents .view [data-view="safety"]').click();
+check('the view Understanding AI safety lists 24 pages, ending at 8.8', await page.locator('.contents li').count() === 24 && (await page.locator('.contents li .no').last().textContent()) === '8.8');
+check('the path view names the next page of the path', (await page.locator('.core-next').textContent()).includes('1.1'));
 await page.reload({ waitUntil: 'networkidle' });
-check('core view is remembered', await page.locator('.contents li').count() === 21);
+check('the path view is remembered', await page.locator('.contents li').count() === 24);
 await page.goto(url('pages/2-1.html'), { waitUntil: 'networkidle' });
 const rows = await page.locator('.pagenav .row').count();
 const coreNext = rows === 2 ? await page.locator('.pagenav .row').nth(1).locator('a.next').getAttribute('href') : '';
-check('2.1 links to the next core page, 2.4', coreNext.endsWith('2-4.html'), coreNext);
-let at = 'pages/1-1.html', walked = [];
-for (let k = 0; k < 30 && at; k++) {
-  await page.goto(url(at), { waitUntil: 'domcontentloaded' });
-  walked.push(await page.evaluate(() => document.body.dataset.page));
-  const r = page.locator('.pagenav .row');
-  const nextCore = (await r.count()) === 2 ? r.nth(1).locator('a.next') : r.nth(0).locator('a.next');
-  const href = (await nextCore.count()) ? await nextCore.getAttribute('href') : null;
-  const target = href && href.match(/(\d-\d)\.html$/);
-  at = target && (await r.count() === 2 || (await page.locator('.pagenav .row a.next[data-core]').count())) ? `pages/${target[1]}.html` : null;
+check('2.1 links to the next page of the path, 2.4', coreNext.endsWith('2-4.html'), coreNext);
+// Follow the path links from 1.1 for each path.
+async function walk(attr) {
+  let at = 'pages/1-1.html'; const walked = [];
+  for (let k = 0; k < 30 && at; k++) {
+    await page.goto(url(at), { waitUntil: 'domcontentloaded' });
+    walked.push(await page.evaluate(() => document.body.dataset.page));
+    const r = page.locator('.pagenav .row');
+    const nextCore = (await r.count()) === 2 ? r.nth(1).locator('a.next') : r.nth(0).locator('a.next');
+    const href = (await nextCore.count()) ? await nextCore.getAttribute('href') : null;
+    const target = href && href.match(/(\d-\d)\.html$/);
+    at = target && (await r.count() === 2 || (await page.locator(`.pagenav .row a.next[${attr}]`).count())) ? `pages/${target[1]}.html` : null;
+  }
+  return walked;
 }
-check('following the core links from 1.1 visits the 21 core pages in order', walked.length === 21 && walked[6] === '3.3' && walked[20] === '8.5', walked.join(' '));
+let walked = await walk('data-core');
+check('following the path links from 1.1 visits the 24 pages of Understanding AI safety in order', walked.length === 24 && walked[6] === '3.3' && walked[20] === '8.5' && walked[23] === '8.8', walked.join(' '));
+await page.goto(url('index.html'), { waitUntil: 'networkidle' });
+await page.locator('.contents .view [data-view="ai"]').click();
+walked = await walk('data-ai');
+check('with the view Understanding AI, the path links visit its 16 pages and stop at 6.7', walked.length === 16 && walked[15] === '6.7', walked.join(' '));
+await page.goto(url('pages/2-1.html'), { waitUntil: 'networkidle' });
+check('the path links name the chosen path', (await page.locator('.pagenav .row').nth(1).textContent()).includes('Next in Understanding AI') && !(await page.locator('.pagenav .row').nth(1).textContent()).includes('safety'));
+await page.goto(url('index.html'), { waitUntil: 'networkidle' });
+await page.locator('.contents .view [data-view="safety"]').click();
 
 // 5. Review block at the start of a section.
 await page.goto(url('pages/3-1.html'), { waitUntil: 'networkidle' });

@@ -6,7 +6,11 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const specs = path.join(root, 'specs');
-const CORE = ['1.1', '2.1', '2.4', '2.5', '2.6', '2.7', '3.3', '3.4', '3.6', '4.1', '4.3', '5.2', '5.5', '6.2', '6.4', '6.7', '7.1', '8.1', '8.2', '8.4', '8.5'];
+// Two paths (owner decision 2026-12-26). Understanding AI: sixteen pages of Sections 1 to 6.
+// Understanding AI safety: those sixteen and eight pages of Sections 7 and 8.
+// In the page list, `ai` marks a page of the first path and `core` a page of the second, which contains the first.
+const AI = ['1.1', '2.1', '2.4', '2.5', '2.6', '2.7', '3.3', '3.4', '3.6', '4.1', '4.3', '5.2', '5.5', '6.2', '6.4', '6.7'];
+const CORE = [...AI, '7.1', '8.1', '8.2', '8.4', '8.5', '8.6', '8.7', '8.8'];
 
 const sections = [];
 const bank = {};
@@ -37,7 +41,7 @@ for (const dir of fs.readdirSync(specs).filter((d) => /^\d-/.test(d)).sort()) {
         if (!/\b(in the tool|this page|above|below)\b/i.test(q)) bank[c[1]] = { q, options, correct, feedback: fb };
       }
     }
-    pages.push({ id, title: m[2].trim(), core: CORE.includes(id), href: built ? file : null, checks });
+    pages.push({ id, title: m[2].trim(), core: CORE.includes(id), ai: AI.includes(id), href: built ? file : null, checks });
   }
   sections.push({ n: Number(h1[1]), title: h1[2].trim(), pages });
 }

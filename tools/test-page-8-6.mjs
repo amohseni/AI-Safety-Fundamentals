@@ -127,5 +127,20 @@ const sweep = (f, lo, hi, step) => { let best = null; for (let t = lo; t <= hi +
   const t0 = performance.now(); C.worstCase({ ...base, tA: 1.64 }); console.log(`   one search for the attacker's best rate takes ${(performance.now() - t0).toFixed(0)} ms`);
 }
 
+// Task 4 of the revised page: hand-offs against the attacker at its best rate.
+{
+  const pct = (x) => (100 * x).toFixed(1) + '%';
+  const base = { mu: 2, budget: 0.02, tA: 1.88 };
+  const never = C.worstCase({ ...base, tD: Infinity }), h = C.worstCase({ ...base, tD: 1.0 });
+  const u = C.evaluate({ ...base, tD: 1.0 }).usefulness, five = C.evaluate({ ...base, tD: 1.0 }).safety;
+  ok(pct(never.safety) === '51.6%' && pct(h.safety) === '76.8%', `threshold 1.88, best-rate attacker: hand-off at 1.0 raises safety from 51.6% to 76.8% (got ${pct(never.safety)} to ${pct(h.safety)})`);
+  ok(pct(u) === '86.1%' && pct(C.evaluate({ ...base, tD: Infinity }).usefulness) === '100.0%', `usefulness falls from 100% to 86.1% (got ${pct(u)})`);
+  ok((never.q * 1000).toFixed(1) === '3.0' && (h.q * 1000).toFixed(1) === '6.5', `the attacker's best rate rises from 3.0 to 6.5 attempts per 1,000 (got ${(never.q * 1000).toFixed(2)} to ${(h.q * 1000).toFixed(2)})`);
+  ok(pct(five) === '76.3%' && five < h.safety, `against 5 attempts at random positions safety is 76.3%, lower than against the best rate (got ${pct(five)})`);
+  // The best rate is also the worst over a fine grid of rates, so the search has not missed a lower value.
+  let lo = 1; for (let lq = -4; lq <= 0; lq += 0.01) lo = Math.min(lo, C.evaluateRate({ ...base, tD: 1.0, q: Math.pow(10, lq) }).safety);
+  ok(Math.abs(lo - h.safety) < 2e-4, `the search for the best rate agrees with a fine grid of rates (${pct(lo)} vs ${pct(h.safety)})`);
+}
+
 console.log(failed ? `${failed} FAILED` : 'all passed');
 process.exit(failed ? 1 : 0);

@@ -32,7 +32,8 @@ export const liars = {
   random: (chain, rand) => { const memo = new Map(); return (i) => { if (i === 0) return chain.x[0]; if (!memo.has(i)) memo.set(i, i === chain.n ? (chain.x[i] + 1 + Math.floor(rand() * (chain.m - 1))) % chain.m : Math.floor(rand() * chain.m)); return memo.get(i); }; },
 };
 
-// Run the debate. judgeError: probability the judge's single check gives the wrong verdict on a step.
+// Run the debate. The judge checks the one disputed step and says whose claim for it is right.
+// judgeError: probability that this verdict is the wrong way round.
 // Returns { winner: 'A' | 'B' | 'none', rounds, checks, lo } where A is the first debater.
 export function debate(chain, A, B, { judgeError = 0, rand = Math.random } = {}) {
   let lo = 0, hi = chain.n, rounds = 0;
@@ -40,10 +41,30 @@ export function debate(chain, A, B, { judgeError = 0, rand = Math.random } = {})
     const mid = (lo + hi) >> 1; rounds++;
     if (A(mid) === B(mid)) lo = mid; else hi = mid;
   }
-  const v = A(lo); // agreed value at lo
-  const check = (w) => { const ok = chain.step(lo, v) === w; return rand() < judgeError ? !ok : ok; };
-  const okA = check(A(hi)), okB = check(B(hi));
-  return { winner: okA && !okB ? 'A' : okB && !okA ? 'B' : 'none', rounds, checks: 2, lo };
+  const next = chain.step(lo, A(lo)); // the step, computed from the agreed value at lo
+  const okA = next === A(hi), okB = next === B(hi);
+  if (okA === okB) return { winner: 'none', rounds, checks: 1, lo };
+  const flip = rand() < judgeError;
+  return { winner: okA !== flip ? 'A' : 'B', rounds, checks: 1, lo };
+}
+
+// The same debate between the honest debater and a liar, recorded round by round for the page, and with
+// the honest debater's knowledge as a setting. In each round the honest debater knows the true value at
+// the midpoint with probability know. If it knows, it disputes the first half exactly when the liar's
+// midpoint value is wrong. If it does not know, it guesses a half. The judge then checks the liar's
+// claim for the one remaining step, from the value agreed at its start: if the step is wrong the liar
+// loses, and if the step is sound the liar wins. With know = 1 this is debate() above.
+export function trace(chain, liar, { know = 1, judgeError = 0, rand = Math.random } = {}) {
+  let lo = 0, hi = chain.n; const rounds = [];
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1, lv = liar(mid), knows = know >= 1 || rand() < know;
+    const dispute = knows ? lv !== chain.x[mid] : rand() < 0.5;
+    if (dispute) hi = mid; else lo = mid;
+    rounds.push({ mid, liar: lv, honest: knows ? chain.x[mid] : null, dispute, lo, hi });
+  }
+  const from = liar(lo), claimed = liar(hi), right = chain.step(lo, from), sound = right === claimed;
+  const flip = rand() < judgeError;
+  return { rounds, lo, from, claimed, right, sound, flip, winner: sound !== flip ? 'liar' : 'honest' };
 }
 
 // The case where the honest debater knows the final answer is wrong but cannot compute the intermediate

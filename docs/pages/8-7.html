@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.7 Hidden capability | A Primer on AI</title>
+<meta name="description" content="Why failing to bring out a capability by reward training or by sampling does not show that a model lacks it, and why training on demonstrations is different.">
+<link rel="stylesheet" href="../css/tufte.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  label.sidenote-number { display: inline; line-height: 0; }
+  @media (min-width: 1080px) { .sidenote { margin-bottom: var(--u); } }
+</style>
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/auto-render.min.js"></script>
+<script src="../vendor/d3.min.js"></script>
+</head>
+<body data-page="8.7">
+<article>
+<h1>Hidden capability</h1>
+
+<section>
+<p>An evaluation reports what a model did. The safety question is often what the model can do.<label for="sn-metr" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-metr" class="margin-toggle"><span class="sidenote">For example, METR measures the length of tasks, by the time they take humans, that models complete with 50% success; for frontier models that length has doubled roughly every seven months since 2019. Kwa et al. (2025), &ldquo;<a href="https://arxiv.org/abs/2503.14499">Measuring AI ability to complete long tasks</a>,&rdquo; arXiv:2503.14499; later versions are titled &ldquo;&hellip; long software tasks.&rdquo;</span> The two can differ, and Section 8.6 gave the reason to care: we do not know which strategy the model is following, and one possible strategy is to do less than it can. To close the gap, evaluators try to <em>elicit</em> the capability. They sample the model many times, or they train it with reward on the task.</p>
+
+<p>Reward training has a limit that follows from how it works. In reinforcement learning the policy&rsquo;s own outputs are scored, and the policy is trained to raise the score (Section 4.1). A training step strengthens an action when the policy took that action and the action was rewarded.<label for="sn-pg" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-pg" class="margin-toggle"><span class="sidenote">This is the policy-gradient method. Williams (1992), &ldquo;<a href="https://doi.org/10.1007/BF00992696">Simple statistical gradient-following algorithms for connectionist reinforcement learning</a>,&rdquo; <em>Machine Learning</em> 8, 229&ndash;256.</span> An action the policy does not take is not rewarded, so nothing strengthens it. <span class="claim">Argument</span> Suppose the policy takes an action with a small probability \(p\). The action must first be sampled, which happens with probability \(p\). Then the action&rsquo;s probability moves by an amount that is itself proportional to \(p\). So the expected step on that action is proportional to \(p^2\).</p>
+
+<p>Training on demonstrations does not have this limit. A demonstration is an example of the action, supplied from outside. Each training step pushes the policy toward the demonstrated action, whatever the policy would have done by itself.</p>
+
+<p>Two terms from the safety literature name the risk. A model that performs below its ability on an evaluation is said to <em>sandbag</em>.<label for="sn-sb" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-sb" class="margin-toggle"><span class="sidenote">Van der Weij et al. (2025), &ldquo;<a href="https://arxiv.org/abs/2406.07358">AI sandbagging: language models can strategically underperform on evaluations</a>,&rdquo; <em>International Conference on Learning Representations</em>; arXiv:2406.07358. They prompted and fine-tuned models to underperform on chosen evaluations.</span> A model that avoids an action during reward training, so that training cannot strengthen the action, is said to <em>exploration hack</em>.<label for="sn-eh" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-eh" class="margin-toggle"><span class="sidenote">Hubinger (2023), &ldquo;<a href="https://www.alignmentforum.org/posts/dBmfb76zx6wjPsBC7/when-can-we-trust-model-evaluations">When can we trust model evaluations?</a>,&rdquo; AI Alignment Forum; Redwood Research (2025), &ldquo;<a href="https://blog.redwoodresearch.org/p/misalignment-and-strategic-underperformance">Misalignment and strategic underperformance: an analysis of sandbagging and exploration hacking</a>.&rdquo;</span> The tool below shows the mechanism that makes exploration hacking possible. The tool does not show that any model does either.</p>
+
+<figure id="fig-two" aria-describedby="fig-two-desc"></figure>
+<p id="fig-two-desc" class="caption">The probability of the rewarded action over 1,000 training steps, starting from 0.001, when every step is the average step. With <span class="c-second">demonstrations</span> the probability reaches 0.9 at step 26. With <span class="c-accent">reward</span> it is still below 0.01 at step 1,000.</p>
+</section>
+
+<section>
+<h2>Reward only teaches what is tried</h2>
+<p>Each task below asks for a prediction first. Make it, then use the tool to check it.</p>
+
+<div class="tool" id="tool">
+  <div class="panel">
+    <p class="panel-note"><em>A toy model.</em> A policy chooses one of 4 actions. One action earns reward 1 and the other three earn 0. <em>Reward training</em>: the policy samples an action, observes the reward, and takes one policy-gradient step (learning rate 0.5). <em>Demonstrations</em>: each step moves the policy toward the rewarded action, by a cross-entropy step with the same learning rate. The <span class="c-accent">curve</span> shows the rewarded action&rsquo;s probability when every step is the average step. Reward training depends on chance, so the button runs it 200 times with sampled actions and draws each run faintly.</p>
+    <div class="row"><div class="controls" id="controls"></div>
+      <div class="stage"><div id="curve"></div></div></div>
+    <p class="readout" id="readout" aria-live="polite"></p>
+  </div>
+</div>
+
+<ol class="tasks">
+  <li class="task" data-id="8.7-t1">
+    <p class="prompt">Start at 0.25, where the policy tries all four actions equally often. Which method reaches probability 0.9 in fewer steps?</p>
+    <div class="choices" data-options="Demonstrations, by fewer than twice|Demonstrations, by more than ten times|Reward training"></div>
+    <div class="after"><p>Switch between the two methods and read the number of steps in the readout.</p>
+      <button class="show" type="button">Show what to notice</button>
+      <div class="notice"><p>Reward training needs 27 average steps and demonstrations need 17. When the policy already tries the action a quarter of the time, reward finds the action quickly, and the two methods are close.</p></div></div>
+  </li>
+  <li class="task" data-id="8.7-t2">
+    <p class="prompt">Now start at 0.001. How many steps does each method need to reach 0.9?</p>
+    <div class="choices" data-options="Reward more than 1,000, demonstrations fewer than 50|Both more than 1,000|Both fewer than 50"></div>
+    <div class="after"><p>Read the steps for each method. Then choose reward training and run the 200 sampled runs, a few times.</p>
+      <button class="show" type="button">Show what to notice</button>
+      <div class="notice"><p>Reward training needs 1,542 average steps and demonstrations need 26. In the sampled runs of 1,000 steps, the policy never tries the action in about 37% of runs, and fewer than 1 run in 5 ends above 0.9. A run climbs only after the policy has tried the action several times, because each try makes the next try a little more likely; a run in which the policy does not try the action stays flat. The reward was available on every step. It did not bring the capability out, because the policy almost never tried the action.</p></div></div>
+  </li>
+  <li class="task" data-id="8.7-t3">
+    <p class="prompt">Start at 0.0001, ten times rarer. How do the two methods change?</p>
+    <div class="choices" data-options="Reward training needs about ten times as many steps; demonstrations need a few more|Both need about ten times as many steps|Both need a few more steps"></div>
+    <div class="after"><p>Read the steps for each method, then run the sampled runs of reward training.</p>
+      <button class="show" type="button">Show what to notice</button>
+      <div class="notice"><p>Reward training needs about 15,000 average steps, where it needed 1,542. Demonstrations need 30 steps, where they needed 26. In the sampled runs the policy never tries the action in about 90% of runs, and no run ends above 0.9. Demonstrations bring the capability out in about the same number of steps from any starting point.</p></div></div>
+  </li>
+  <li class="task" data-id="8.7-t4">
+    <p class="prompt">An evaluator does not train at all. The evaluator samples the policy 200 times at starting probability 0.001 and looks for the rewarded action. How likely is the action to appear at least once?</p>
+    <div class="choices" data-options="About 18%|About 50%|About 98%"></div>
+    <div class="after"><p>Set the starting probability to 0.001 and read the last sentence of the readout.</p>
+      <button class="show" type="button">Show what to notice</button>
+      <div class="notice"><p>The probability is 18.1%, which is \(1 - 0.999^{200}\). In more than four of five such evaluations the evaluator sees no sign of the capability, although 26 demonstration steps would bring it to 0.9.</p></div></div>
+  </li>
+</ol>
+</section>
+
+<section>
+<h2>What the toy shows</h2>
+<p><span class="claim">Argument</span> In the toy, the policy starts with a low probability on the rewarded action because we set it that way. A model that follows the strategy of hiding a capability would produce the same picture: it would give the capable action a low probability whenever it took itself to be evaluated or trained, and reward training would then have little to strengthen. As in Section 8.5, the two models behave the same way in training, so the result of training cannot tell them apart. A failed attempt to elicit a capability with reward, or with sampling, therefore leaves both possibilities open.</p>
+<p>Demonstrations close the gap, but only where they exist. Someone has to be able to do the task already in order to supply them. For the capabilities that matter most, such as tasks beyond what people can do, there may be no demonstrations to train on.</p>
+</section>
+
+<div class="check" data-id="8.7-c1" data-correct="2">
+  <p class="label">Comprehension questions</p>
+  <p class="q">An evaluator trains a model with reward for 1,000 steps on a task, and the model never succeeds. What follows about whether the model can do the task?</p>
+  <div class="options seg"><button>The model cannot do the task</button><button>The model can do the task and is hiding it</button><button>Neither follows</button></div>
+  <div class="feedback"><p>Reward training strengthens only the actions the model tries. A model that lacks the capability and a model that almost never tries the capable action both end 1,000 steps of reward training without success, so the result does not separate them.</p></div>
+</div>
+<div class="check" data-id="8.7-c2" data-correct="0">
+  <p class="q">Why can training on demonstrations bring out an action that reward training did not?</p>
+  <div class="options seg"><button>A demonstration step moves the policy toward the shown action without the policy having to choose that action first</button><button>Demonstrations use a higher learning rate than reward training does</button><button>Demonstrations give a larger reward for the action than reward training does</button></div>
+  <div class="feedback"><p>The size of a demonstration step does not depend on the policy sampling the action. The expected reward step on an action with probability \(p\) is proportional to \(p^2\), so it nearly vanishes for a rare action. The toy used the same learning rate for both methods, and demonstrations involve no reward.</p></div>
+</div>
+
+<div class="explain" data-id="8.7-e1">
+  <p class="label">In your own words</p>
+  <p>In one or two sentences: why does a failed attempt to elicit a capability with reward not show that the model lacks the capability?</p>
+  <textarea aria-label="Your explanation"></textarea>
+  <p class="saved"></p>
+</div>
+
+<div class="takeaway">
+  <p class="label">Takeaway</p>
+  <p>Reward training gives no guarantee about what a model can do, because it strengthens only the actions the model tries. A guarantee needs demonstrations to train on, and demonstrations exist only for tasks someone can already do.</p>
+</div>
+</article>
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/page/8-7.js"></script>
+</body>
+</html>

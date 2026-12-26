@@ -20,7 +20,8 @@ export function chart(container, opts) {
   const xAxis = g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih})`);
   const yAxis = g.append('g').attr('class', 'axis');
   const drawAxes = () => {
-    xAxis.call(d3.axisBottom(x).ticks(xo.ticks || 5, xo.format).tickSizeOuter(0));
+    // xo.values names the tick positions, for a log axis where the automatic ones leave gaps.
+    xAxis.call((xo.values ? d3.axisBottom(x).tickValues(xo.values).tickFormat(d3.format(xo.format || '~g')) : d3.axisBottom(x).ticks(xo.ticks || 5, xo.format)).tickSizeOuter(0));
     yAxis.call(d3.axisLeft(y).ticks(yo.ticks || 4, yo.format).tickSizeOuter(0));
   };
   drawAxes();
