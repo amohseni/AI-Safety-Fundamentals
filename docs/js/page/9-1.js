@@ -25,9 +25,18 @@ const PROBLEMS = [
   { title: 'Instrumental convergence in trained agents', why: 'The theorems cover optimal policies and decision procedures with stated properties, which trained agents need not have.', pages: ['5.2', '8.4'], kinds: ['theory', 'training'], setups: ['laptop'],
     project: 'Test whether agents trained by reinforcement learning, rather than optimal ones, seek power in small environments.',
     refs: [['Turner, Smith, Shah, Critch, and Tadepalli (2021), “Optimal policies tend to seek power,” NeurIPS', 'https://arxiv.org/abs/1912.01683'], ['Turner and Tadepalli (2022), “Parametrically retargetable decision-makers tend to seek power,” NeurIPS', 'https://arxiv.org/abs/2206.13477']] },
-  { title: 'Valid capability evaluations', why: 'Deployment decisions rest on them.', pages: ['5.6', '8.6'], kinds: ['eval'], setups: ['api'],
+  { title: 'Valid capability evaluations', why: 'Deployment decisions rest on them, and a model may do less than it can.', pages: ['5.6', '8.7'], kinds: ['eval'], setups: ['api'],
     project: 'Build a small evaluation for one capability and test whether it measures what it claims to measure.',
-    refs: [['Kwa et al. (2025), “Measuring AI ability to complete long tasks”', 'https://arxiv.org/abs/2503.14499']] },
+    refs: [['Kwa et al. (2025), “Measuring AI ability to complete long tasks”', 'https://arxiv.org/abs/2503.14499'], ['Van der Weij et al. (2025), “AI sandbagging: language models can strategically underperform on evaluations”', 'https://arxiv.org/abs/2406.07358']] },
+  { title: 'Control protocols against better attacks', why: 'A protocol’s measured safety is only as good as the best attack the red team found.', pages: ['8.6'], kinds: ['eval'], setups: ['api'],
+    project: 'Reproduce a trusted-monitoring protocol on a small set of coding problems, then search for an attack strategy that lowers its measured safety.',
+    refs: [['Greenblatt, Shlegeris, Sachan, and Roger (2024), “AI control: improving safety despite intentional subversion,” ICML', 'https://arxiv.org/abs/2312.06942']] },
+  { title: 'Judging work that is costly to check', why: 'Research and long arguments produced by AI systems are useful only if someone can tell whether they are right.', pages: ['8.8'], kinds: ['eval', 'theory'], setups: ['api'],
+    project: 'Run debates between two models on questions whose answers you hold back, and measure how often a weaker judge picks the true answer with and without the debate.',
+    refs: [['Irving, Christiano, and Amodei (2018), “AI safety via debate”', 'https://arxiv.org/abs/1805.00899'], ['Barnes and Christiano (2020), “Debate update: obfuscated arguments problem”', 'https://www.alignmentforum.org/posts/PJLABqQ962hZEqhdB/debate-update-obfuscated-arguments-problem']] },
+  { title: 'Audit methods with a known record', why: 'A clean audit is evidence only if the method finds hidden behaviors when they are there.', pages: ['6.7', '8.9'], kinds: ['interp', 'eval'], setups: ['gpu'],
+    project: 'Plant a behavior in a small model by fine-tuning, and measure how often each of several audit methods finds it.',
+    refs: [['Marks et al. (2025), “Auditing language models for hidden objectives”', 'https://arxiv.org/abs/2503.10965']] },
 ];
 
 const pages = new Map(sections.flatMap((s) => s.pages).map((p) => [p.id, p]));

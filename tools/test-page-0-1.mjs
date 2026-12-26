@@ -7,7 +7,7 @@ let failed = 0;
 const ok = (cond, msg) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${msg}`); if (!cond) failed++; };
 const sec = (id) => Number(id.split('.')[0]);
 
-ok(data.nodes.length === 50, `${data.nodes.length} pages`);
+ok(data.nodes.length === 53, `${data.nodes.length} pages`);
 console.log(`   ${data.edges.length} edges`);
 
 // Task 1: shortest path from 2.5 to 8.1.
@@ -31,7 +31,7 @@ console.log(`   pages before section 6 that sections 6 to 8 link back to directl
 // Task 3: everything 8.1 depends on, directly or through other pages.
 const ancestors = (id, seen = new Set()) => { for (const e of data.edges) if (e.to === id && !seen.has(e.from)) { seen.add(e.from); ancestors(e.from, seen); } return seen; };
 for (const id of ['8.1', '8.2', '8.4', '8.5', '8.6']) console.log(`   ${id} depends on ${ancestors(id).size} pages: ${[...ancestors(id)].sort((a, b) => parseFloat(a) - parseFloat(b)).join(' ')}`);
-ok(ancestors('8.1').size === 9, `8.1 depends, directly or indirectly, on ${ancestors('8.1').size} of the other 49 pages`);
+ok(ancestors('8.1').size === 9, `8.1 depends, directly or indirectly, on ${ancestors('8.1').size} of the other 52 pages`);
 ok(ancestors('8.4').size === 11, `8.4 depends on ${ancestors('8.4').size}`);
 const into8 = [...new Set(data.edges.filter((e) => sec(e.to) === 8 && sec(e.from) < 8).map((e) => e.from))].sort();
 console.log(`   pages outside section 8 that section 8 links back to directly: ${into8.join(' ')} (${into8.length})`);

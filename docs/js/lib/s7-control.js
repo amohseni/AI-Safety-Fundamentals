@@ -104,6 +104,43 @@ export function evaluate({ mu, budget, tA, tD, N = 1000, K = 5 }) {
   return { safety: 1 - unsafe, usefulness: 1 - handed / N, audits, B, flagRate: n.audit, catchRate: s.audit };
 }
 
+// The same protocol against an attacker who cannot count tasks: on every task it attempts sabotage
+// with the same probability q, independently (it has no memory of earlier tasks). The attacker
+// chooses q. Safety is again the probability that no sabotage succeeds; a run with no attempt is safe.
+// Returns safety and the probabilities of the three ways a run can end.
+export function evaluateRate({ mu, budget, tA, tD, N = 1000, q }) {
+  const B = Math.round(budget * N);
+  const n = bands(0, tA, tD), s = bands(mu, tA, tD);
+  // cur[b]: probability that the run is still going with b audits used. Two buffers, swapped each task.
+  let cur = new Float64Array(B + 1), nxt = new Float64Array(B + 1); cur[0] = 1;
+  let unsafe = 0, caught = 0;
+  const stay = (1 - q) * (1 - n.audit) + q * s.hand, up = (1 - q) * n.audit, stay0 = (1 - q) + q * s.hand0;
+  for (let i = 0; i < N; i++) {
+    const top = Math.min(i, B); // at most i audits can have been used before task i
+    nxt.fill(0, 0, Math.min(top + 2, B + 1));
+    for (let b = 0; b <= top; b++) {
+      const p = cur[b]; if (p === 0) continue;
+      if (b < B) { nxt[b + 1] += p * up; nxt[b] += p * stay; caught += p * q * s.audit; unsafe += p * q * s.accept; }
+      else { nxt[b] += p * stay0; unsafe += p * q * s.accept0; }
+    }
+    const t = cur; cur = nxt; nxt = t;
+  }
+  return { safety: 1 - unsafe, caught, unsafe, noSuccess: 1 - unsafe - caught, B };
+}
+
+// The attacker's best attack probability for a protocol: the q that minimizes safety, by a search
+// over a logarithmic grid (from 0.1 to 1,000 attempts per 1,000 tasks) followed by golden-section refinement. Returns { q, safety }.
+export function worstCase(protocol) {
+  const f = (lq) => evaluateRate({ ...protocol, q: Math.pow(10, lq) }).safety;
+  let best = { lq: -4, v: Infinity };
+  for (let lq = -4; lq <= 0 + 1e-9; lq += 0.1) { const v = f(lq); if (v < best.v) best = { lq, v }; }
+  let lo = Math.max(-4, best.lq - 0.1), hi = Math.min(0, best.lq + 0.1);
+  const g = (Math.sqrt(5) - 1) / 2;
+  for (let k = 0; k < 24; k++) { const a = hi - g * (hi - lo), b = lo + g * (hi - lo); if (f(a) < f(b)) hi = b; else lo = a; }
+  const lq = (lo + hi) / 2;
+  return { q: Math.pow(10, lq), safety: f(lq) };
+}
+
 // Monte Carlo version of the same protocol, for testing the dynamic program.
 export function simulate({ mu, budget, tA, tD, N = 1000, K = 5 }, runs, rand) {
   const gauss = () => { const u = Math.max(rand(), 1e-12), v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };

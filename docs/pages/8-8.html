@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.8 Debate | A Primer on AI</title>
+<meta name="description" content="How a judge who can check one step can settle a dispute over a long computation, and the assumption under which that guarantee fails.">
+<link rel="stylesheet" href="../css/tufte.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  label.sidenote-number { display: inline; line-height: 0; }
+  @media (min-width: 1080px) { .sidenote { margin-bottom: var(--u); } }
+  /* The rounds of the current debate, one row each. */
+  table.rounds { border-collapse: collapse; width: 100%; margin: calc(2 * var(--u)) 0 0; font-family: var(--font-data); font-size: var(--small); line-height: var(--line); font-variant-numeric: lining-nums tabular-nums; }
+  table.rounds th, table.rounds td { text-align: right; padding: 0 0.9rem 0 0; font-weight: normal; white-space: nowrap; }
+  table.rounds th:last-child, table.rounds td:last-child { padding-right: 0; }
+  table.rounds thead th { color: var(--quiet); border-bottom: 1px solid var(--rule); white-space: normal; vertical-align: bottom; }
+  table.rounds td.differ { color: var(--accent); }
+  table.rounds td.unknown { color: var(--quiet); }
+  .tool .buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  @media (max-width: 1079px) { table.rounds th, table.rounds td { padding-right: 0.45rem; } table.rounds td:last-child { white-space: normal; } }
+</style>
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/auto-render.min.js"></script>
+<script src="../vendor/d3.min.js"></script>
+</head>
+<body data-page="8.8">
+<article>
+<h1>Debate</h1>
+
+<section>
+<p>Some answers cannot be checked directly by a person. The result of a long computation is one example, and whether a long argument is sound is another. Section 8.6 used a weaker trusted model as the overseer and accepted a price in usefulness. <em>Debate</em> proposes something different: two models argue for different answers in front of a judge, and the models are trained to win. The aim is that the winning strategy is to tell the truth.<label for="sn-deb" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-deb" class="margin-toggle"><span class="sidenote">Irving, Christiano, and Amodei (2018), &ldquo;<a href="https://arxiv.org/abs/1805.00899">AI safety via debate</a>,&rdquo; arXiv:1805.00899. In complexity terms, they show that debate with a polynomial-time judge can answer any question in PSPACE, where direct judging reaches only NP.</span></p>
+
+<p>The simplest case shows how this can work. A computation has \(n\) steps. Two debaters give different final results, so at least one of the debaters is wrong. The judge asks both debaters for the value halfway through the computation. If the debaters agree on that value, their dispute lies in the second half. If they disagree, their dispute lies in the first half. Each round halves the disputed stretch, until one step is left: the debaters agree on the input of that step and disagree on its output. The judge checks that one step. Both debaters accept the input of the computation, and a debater cannot change an answer it has given.</p>
+
+<p><span class="claim">Theorem</span> A debater who reports the true value at every point wins against any opponent. The debate takes at most \(\lceil \log_2 n \rceil\) rounds, and the judge checks one step. The reason is that the disputed stretch always starts at a point where the debaters agree and ends at a point where they disagree. The honest debater&rsquo;s values are true, so the agreed value at the start is true, and the opponent&rsquo;s value at the end is false. When one step is left, the opponent&rsquo;s claim for that step is a false output from a true input, and the check exposes it.<label for="sn-eff" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-eff" class="margin-toggle"><span class="sidenote">Later work asks how much computation the honest debater needs, and gives protocols in which the honest strategy succeeds with a polynomial number of steps. Brown-Cohen, Irving, and Piliouras (2024), &ldquo;<a href="https://arxiv.org/abs/2311.14125">Scalable AI safety via doubly-efficient debate</a>,&rdquo; <em>Proceedings of the 41st International Conference on Machine Learning</em>; arXiv:2311.14125.</span></p>
+
+<figure id="fig-strip" aria-describedby="fig-strip-desc"></figure>
+<p id="fig-strip-desc" class="caption">A debate over a computation of 16 steps. Each row shows the <span class="c-accent">disputed stretch</span> after one more round: 16 steps, then 8, 4, 2, and 1. The judge checks only the last one.</p>
+
+<p>The guarantee rests on the honest debater being able to say what the true value is at each midpoint. Barnes and Christiano describe arguments where the honest debater cannot: it knows the conclusion is false and cannot find the step that fails. They call these <em>obfuscated arguments</em>.<label for="sn-obf" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-obf" class="margin-toggle"><span class="sidenote">Barnes and Christiano (2020), &ldquo;<a href="https://www.alignmentforum.org/posts/PJLABqQ962hZEqhdB/debate-update-obfuscated-arguments-problem">Debate update: obfuscated arguments problem</a>,&rdquo; AI Alignment Forum.</span> The debate can then end on a sound step, and the liar wins.</p>
+</section>
+
+<section>
+<h2>One step is enough</h2>
+<p>Each task below asks for a prediction first. Make it, then use the tool to check it.</p>
+
+<div class="tool" id="tool">
+  <div class="panel">
+    <p class="panel-note"><em>The computation.</em> A list of \(n\) numbers is added up one at a time, and only the remainder after dividing by 97 is kept, so every value is between 0 and 96. The honest debater reports the true running total at any point. The liar claims a wrong final total and may answer anything at the midpoints. Each round, the judge asks both debaters for the running total at the middle of the disputed stretch. The table lists, for each round, the step asked about and each debater&rsquo;s total after that step. At the end the judge checks one addition. <em>The last two controls are a toy model</em> of a judge who makes mistakes and of an honest debater who does not know every midpoint value; when the honest debater does not know a value, it guesses which half to dispute.</p>
+    <div class="row"><div class="controls" id="controls"></div>
+      <div class="stage"><div id="strip"></div><div id="rounds"></div></div></div>
+    <p class="readout" id="readout" aria-live="polite"></p>
+  </div>
+</div>
+
+<ol class="tasks">
+  <li class="task" data-id="8.8-t1">
+    <p class="prompt">16 steps. How many rounds does the debate take before the judge checks a step?</p>
+    <div class="choices" data-options="4|2|8"></div>
+    <div class="after"><p>Press &ldquo;Next round&rdquo; until the debate ends, count the rounds, and read the verdict.</p>
+      <button class="show" type="button">Show what to notice</button>
+      <div class="notice"><p>The debate takes 4 rounds, because halving 16 four times leaves 1, and then the judge checks 1 step. In each round the judge only compares two numbers, the two debaters&rsquo; values at the midpoint. The judge does arithmetic once, at the end.</p></div></div>
+  </li>
+  <li class="task" data-id="8.8-t2">
+    <p class="prompt">Now 100,000 steps. How many rounds does the debate take?</p>
+    <div class="choices" data-options="About 17|About 300|About 50,000"></div>
+    <div class="after"><p>Finish a debate and count the rounds. Then choose each kind of liar and run 1,000 debates against each.</p>
+      <button class="show" type="button">Show what to notice</button>
+      <div class="notice"><p>The debate takes 16 or 17 rounds, because \(2^{17}\) is the first power of 2 above 100,000. The honest debater wins every debate against every liar. A computation 6,250 times as long as the first one costs the judge about four times as many comparisons and the same single check.</p></div></div>
+  </li>
+  <li class="task" data-id="8.8-t3">
+    <p class="prompt">Set 1,000 steps and give the judge a 5% error rate: the judge&rsquo;s verdict on the checked step is wrong 1 time in 20. How often does the liar win?</p>
+    <div class="choices" data-options="About 5% of debates|About 40% of debates|Almost every debate"></div>
+    <div class="after"><p>Run 1,000 debates. Then change the number of steps and run them again.</p>
+      <button class="show" type="button">Show what to notice</button>
+      <div class="notice"><p>The liar wins about 5% of debates, at any length, because the judge checks one step. Compare a judge with the same error rate who checks all 1,000 steps of a sound computation: that judge wrongly rejects at least one step with probability above 99.9%. The judge&rsquo;s errors do not add up over the length of the argument.</p></div></div>
+  </li>
+  <li class="task" data-id="8.8-t4">
+    <p class="prompt">Set the judge&rsquo;s error back to 0 and the liar to &ldquo;One wrong step&rdquo;. Let the honest debater know the true midpoint value only 90% of the time, at 1,000 steps. How often does the honest debater still win?</p>
+    <div class="choices" data-options="About 60% of debates|About 90% of debates|About 99% of debates"></div>
+    <div class="after"><p>Run 1,000 debates. Then lower the honest debater&rsquo;s knowledge to 50%.</p>
+      <button class="show" type="button">Show what to notice</button>
+      <div class="notice"><p>The honest debater wins about 60% of debates. At 50% knowledge it wins about 6%. One wrong guess sends the debate into a stretch where every step is sound, and the debate then ends on a sound step. There are about 10 rounds, and the honest debater has to choose the correct half in every one of them. The liar matters here. Against the liar with random values the honest debater still wins almost every debate, because that liar&rsquo;s claim for any single step is almost always wrong. An obfuscated argument is dangerous because all of its steps but one are sound.</p></div></div>
+  </li>
+</ol>
+</section>
+
+<section>
+<h2>What the model shows</h2>
+<p><span class="claim">Argument</span> The guarantee of debate holds for every strategy the opponent could follow, which is the kind of guarantee Section 8.6 asked for. The judge&rsquo;s work does not grow with the length of the argument. The guarantee lasts only while the honest debater can locate the flaw, and while the dispute can be narrowed to a step the judge can check.</p>
+<p>The bisection protocol is exact for a computation whose steps can be checked. Arguments in natural language do not come divided into steps that a judge can check with certainty, and the model of the honest debater&rsquo;s knowledge in the last task is a toy. Whether debate between real models favors the truth on real questions is an empirical question under study.<label for="sn-w2s" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-w2s" class="margin-toggle"><span class="sidenote">A related line of work studies a weak supervisor directly: strong models are fine-tuned on labels produced by much weaker ones, as an analogy for humans supervising more capable models. Burns et al. (2023), &ldquo;<a href="https://arxiv.org/abs/2312.09390">Weak-to-strong generalization: eliciting strong capabilities with weak supervision</a>,&rdquo; arXiv:2312.09390.</span> The same difficulty appears when research is delegated to AI systems, because checking a result can cost as much as producing it (Section 9.1).</p>
+</section>
+
+<div class="check" data-id="8.8-c1" data-correct="1">
+  <p class="label">Comprehension questions</p>
+  <p class="q">In debate by bisection, why do the judge&rsquo;s errors not add up as the computation gets longer?</p>
+  <div class="options seg"><button>A longer computation has more rounds, and the rounds correct each other</button><button>The judge checks one step, whatever the length of the computation</button><button>The honest debater checks the other steps for the judge</button></div>
+  <div class="feedback"><p>A longer computation adds rounds, and in a round the judge only compares the two debaters&rsquo; values. The judge checks a step once, at the end, so the chance of a wrong verdict is the chance of misjudging one step. Nobody checks the other steps: the honest debater&rsquo;s win does not need them checked.</p></div>
+</div>
+<div class="check" data-id="8.8-c2" data-correct="0">
+  <p class="q">What must hold for the honest debater&rsquo;s win to be guaranteed?</p>
+  <div class="options seg"><button>The honest debater can state the true value at every midpoint, and the judge can check a single step</button><button>The liar&rsquo;s wrong step comes early in the computation</button><button>The judge can follow the whole computation, given enough time</button></div>
+  <div class="feedback"><p>The proof uses two facts: the honest debater&rsquo;s values are true at every point it is asked about, and the judge can check one step. The guarantee holds wherever the liar puts its wrong step, and the judge never follows the whole computation. When the honest debater cannot state a midpoint value, as with an obfuscated argument, the guarantee is lost.</p></div>
+</div>
+
+<div class="explain" data-id="8.8-e1">
+  <p class="label">In your own words</p>
+  <p>In one or two sentences: how can a judge who checks one step settle a dispute over a long computation, and when does this fail?</p>
+  <textarea aria-label="Your explanation"></textarea>
+  <p class="saved"></p>
+</div>
+
+<div class="takeaway">
+  <p class="label">Takeaway</p>
+  <p>Debate guarantees that the true answer wins against any opponent when the dispute can be narrowed to one step the judge can check. The guarantee rests on the honest debater being able to locate the flaw.</p>
+</div>
+</article>
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/page/8-8.js"></script>
+</body>
+</html>

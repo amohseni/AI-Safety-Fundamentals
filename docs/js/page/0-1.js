@@ -150,7 +150,7 @@ function build() {
     if (state.example !== 'none') { const e = data.examples[Number(state.example)]; parts.push(`${e.name}: ${e.what} Used on ${e.pages.join(', ')}.`); }
     if (sel) {
       const p = byId.get(sel), n = q.get(sel);
-      parts.push(`<b>${sel} ${p.title}</b>${p.core ? ' (core path)' : ''}. ${n.question}` +
+      parts.push(`<b>${sel} ${p.title}</b>${p.ai ? ' (on both paths)' : p.core ? ' (on the path Understanding AI safety)' : ''}. ${n.question}` +
         (n.takeaway ? ` <em>Takeaway:</em> ${n.takeaway}` : '') +
         ` <span class="c-accent">Builds on:</span> ${pre.size ? [...pre].sort((a, b) => parseFloat(a) - parseFloat(b)).map(link).join(', ') : 'no earlier page'}.` +
         ` <span class="c-second">Built on by:</span> ${post.size ? [...post].sort((a, b) => parseFloat(a) - parseFloat(b)).map(link).join(', ') : 'no later page'}.` +

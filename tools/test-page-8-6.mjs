@@ -15,7 +15,7 @@ const OFF = 99; // hand-off threshold that never triggers
   ok(Math.abs(C.quantileAbove(0.02) - 2.0537) < 1e-3, `threshold flagging 2% of normal tasks: ${C.quantileAbove(0.02).toFixed(3)}`);
 }
 
-// Dynamic program against Monte Carlo (200,000 runs).
+// Dynamic program against Monte Carlo (40,000 runs).
 {
   const r = rng(5);
   for (const p of [{ mu: 2, budget: 0.02, tA: 2.05, tD: OFF }, { mu: 2, budget: 0.02, tA: 1.5, tD: 1.0 }, { mu: 1, budget: 0.05, tA: 1.2, tD: 0.5 }]) {
@@ -97,6 +97,76 @@ const sweep = (f, lo, hi, step) => { let best = null; for (let t = lo; t <= hi +
 {
   const t0 = performance.now(); for (let k = 0; k < 20; k++) C.evaluate({ mu: 2, budget: 0.1, tA: 1, tD: 0.5 }); const dt = (performance.now() - t0) / 20;
   console.log(`   one evaluation at a 10% budget takes ${dt.toFixed(1)} ms`);
+}
+
+// ---- The attacker chooses how often to attack (model test of 2026-12-26, for the revised 8.6) ----
+// A memoryless attacker attempts sabotage on each task with probability q and picks the q that is worst for safety.
+{
+  const base = { mu: 2, budget: 0.02, tD: OFF };
+  // The dynamic program for a memoryless attacker against Monte Carlo.
+  const r = rng(9); const gauss = () => { const u = Math.max(r(), 1e-12), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const sim = (tA, q, runs) => { let safe = 0; for (let k = 0; k < runs; k++) { let used = 0, out = 1; for (let i = 0; i < 1000; i++) { const att = r() < q, z = gauss() + (att ? 2 : 0); if (z >= tA && used < 20) { used++; if (att) break; continue; } if (att) { out = 0; break; } } safe += out; } return safe / runs; };
+  for (const [tA, q] of [[1.64, 0.0023], [2.05, 0.01]]) {
+    const e = C.evaluateRate({ ...base, tA, q }).safety, m = sim(tA, q, 40000), se = Math.sqrt(e * (1 - e) / 40000);
+    ok(Math.abs(e - m) < 4 * se + 1e-3, `memoryless attacker, exact vs simulated, tA ${tA} q ${q}: ${e.toFixed(4)} vs ${m.toFixed(4)}`);
+  }
+  // Claim: the threshold that is best against 5 attacks at random positions (1.64, safety 57.9%) is worth less against an attacker who picks its rate.
+  const w164 = C.worstCase({ ...base, tA: 1.64 });
+  ok(pct(w164.safety) === '47.8%', `audit threshold 1.64 against the attacker's best rate: safety ${pct(w164.safety)} (claim: 47.8%)`);
+  ok(w164.q * 1000 > 2 && w164.q * 1000 < 2.6, `the attacker's best rate against threshold 1.64 is about 2.3 attempts per 1,000 tasks: ${(w164.q * 1000).toFixed(2)}`);
+  // Claim: against threshold 1.64, attacking more often than that is worse for the attacker.
+  const often = C.evaluateRate({ ...base, tA: 1.64, q: 0.05 }).safety;
+  ok(pct(often) === '64.1%', `threshold 1.64, an attacker who attempts sabotage on 5% of tasks: safety ${pct(often)} (claim: 64.1%)`);
+  // Claim: at the threshold that flags 2% of normal work the audits last the whole run, and no rate does better for the attacker than attacking often.
+  const w205 = C.worstCase({ ...base, tA: 2.05 });
+  ok(pct(w205.safety) === '48.0%', `audit threshold 2.05 against the attacker's best rate: safety ${pct(w205.safety)} (claim: 48.0%)`);
+  // Claim: the threshold with the highest worst-case safety is about 1.88, with safety 51.6%.
+  let best = null; for (let t = 1.5; t <= 2.3 + 1e-9; t += 0.01) { const w = C.worstCase({ ...base, tA: t }); if (!best || w.safety > best.s) best = { t, s: w.safety, q: w.q }; }
+  ok(Math.abs(best.t - 1.88) < 0.015 && pct(best.s) === '51.6%', `best worst-case audit threshold ${best.t.toFixed(2)}, safety ${pct(best.s)} (claim: 1.88, 51.6%)`);
+  ok(best.s < C.evaluate({ ...base, tA: 1.64 }).safety, `no threshold's worst-case safety reaches the 57.9% that threshold 1.64 shows against 5 random attacks`);
+  const t0 = performance.now(); C.worstCase({ ...base, tA: 1.64 }); console.log(`   one search for the attacker's best rate takes ${(performance.now() - t0).toFixed(0)} ms`);
+}
+
+// Task 4 of the revised page: hand-offs against the attacker at its best rate.
+{
+  const pct = (x) => (100 * x).toFixed(1) + '%';
+  const base = { mu: 2, budget: 0.02, tA: 1.88 };
+  const never = C.worstCase({ ...base, tD: Infinity }), h = C.worstCase({ ...base, tD: 1.0 });
+  const u = C.evaluate({ ...base, tD: 1.0 }).usefulness, five = C.evaluate({ ...base, tD: 1.0 }).safety;
+  ok(pct(never.safety) === '51.6%' && pct(h.safety) === '76.8%', `threshold 1.88, best-rate attacker: hand-off at 1.0 raises safety from 51.6% to 76.8% (got ${pct(never.safety)} to ${pct(h.safety)})`);
+  ok(pct(u) === '86.1%' && pct(C.evaluate({ ...base, tD: Infinity }).usefulness) === '100.0%', `usefulness falls from 100% to 86.1% (got ${pct(u)})`);
+  ok((never.q * 1000).toFixed(1) === '3.0' && (h.q * 1000).toFixed(1) === '6.5', `the attacker's best rate rises from 3.0 to 6.5 attempts per 1,000 (got ${(never.q * 1000).toFixed(2)} to ${(h.q * 1000).toFixed(2)})`);
+  ok(pct(five) === '76.3%' && five < h.safety, `against 5 attempts at random positions safety is 76.3%, lower than against the best rate (got ${pct(five)})`);
+  // The best rate is also the worst over a fine grid of rates, so the search has not missed a lower value.
+  let lo = 1; for (let lq = -4; lq <= 0; lq += 0.01) lo = Math.min(lo, C.evaluateRate({ ...base, tD: 1.0, q: Math.pow(10, lq) }).safety);
+  ok(Math.abs(lo - h.safety) < 2e-4, `the search for the best rate agrees with a fine grid of rates (${pct(lo)} vs ${pct(h.safety)})`);
+}
+
+// Claims added after the review of 2026-12-26.
+{
+  const pct = (x) => (100 * x).toFixed(1) + '%';
+  const base = { mu: 2, budget: 0.02 };
+  ok(pct(1 - C.Phi(1.64)) === '5.1%', `threshold 1.64 flags 5.1% of normal work (got ${(100 * (1 - C.Phi(1.64))).toFixed(2)}%)`);
+  const lasts = 20 / (1 - C.Phi(1.64)); ok(lasts > 380 && lasts < 420, `at threshold 1.64 the 20 audits last about 400 tasks (got ${lasts.toFixed(0)})`);
+  const lasts205 = 20 / (1 - C.Phi(2.05)); ok(lasts205 > 950 && lasts205 < 1050, `at threshold 2.05 the audits last about the whole run of 1,000 tasks (got ${lasts205.toFixed(0)})`);
+  const q = C.worstCase({ ...base, tA: 1.64, tD: Infinity }).q, none = Math.pow(1 - q, 1000);
+  ok(none > 0.09 && none < 0.11, `at its best rate against threshold 1.64 the attacker makes no attempt in about 10% of runs (got ${pct(none)})`);
+  const one = (tA, tD = Infinity) => C.evaluate({ ...base, tA, tD, K: 1 });
+  ok(pct(one(1.88).safety) === '36.4%', `threshold 1.88, one attempt at a random position: safety 36.4% (got ${pct(one(1.88).safety)})`);
+  ok(pct(one(1.64).safety) === '25.4%', `threshold 1.64, one attempt at a random position: safety 25.4% (got ${pct(one(1.64).safety)})`);
+  let best = 0; for (let t = -1; t <= 4 + 1e-9; t += 0.01) best = Math.max(best, one(t).safety);
+  ok(pct(best) === '43.9%', `against one attempt at a random position no audit threshold gives more than 43.9% (got ${pct(best)})`);
+  { // the one-attempt number, simulated
+    const sim = C.simulate({ ...base, tA: 1.88, tD: Infinity, K: 1 }, 40000, rng(7));
+    ok(Math.abs((sim.safety ?? sim) - one(1.88).safety) < 0.01, `one attempt, exact vs simulated: ${pct(one(1.88).safety)} vs ${pct(sim.safety ?? sim)}`);
+  }
+  const h = one(1.88, 1.0);
+  ok(pct(h.safety) === '84.1%' && pct(h.usefulness) === '86.1%', `hand-off at 1.0 against one attempt: safety 84.1%, usefulness 86.1% (got ${pct(h.safety)}, ${pct(h.usefulness)})`);
+  const five = C.evaluate({ ...base, tA: 1.88, tD: 1.0 }).safety, rate = C.worstCase({ ...base, tA: 1.88, tD: 1.0 }).safety;
+  ok(five < rate && rate < h.safety, `with hand-off at 1.0 the order is: 5 at random (${pct(five)}) below best rate (${pct(rate)}) below 1 attempt (${pct(h.safety)})`);
+  // The search for the best audit threshold against the best rate, over the whole slider range.
+  let b = null; for (let t = -1; t <= 4 + 1e-9; t += 0.01) { const w = C.worstCase({ ...base, tA: t, tD: Infinity }); if (!b || w.safety > b.s) b = { t, s: w.safety }; }
+  ok(Math.abs(b.t - 1.88) < 0.015 && pct(b.s) === '51.6%', `over every audit threshold of the slider, the best against the best rate is 1.88 with 51.6% (got ${b.t.toFixed(2)}, ${pct(b.s)})`);
 }
 
 console.log(failed ? `${failed} FAILED` : 'all passed');
