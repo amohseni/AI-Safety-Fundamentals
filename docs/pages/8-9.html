@@ -22,7 +22,16 @@
   table.found tbody tr + tr th, table.found tbody tr + tr td { border-top: 1px solid var(--rule); }
   .grids { display: flex; flex-wrap: wrap; gap: calc(2 * var(--u)); margin: calc(2 * var(--u)) 0 var(--u); }
   .grids p { margin: 0 0 calc(0.5 * var(--u)); font-family: var(--font-label); }
-  @media (max-width: 1079px) { table.found th, table.found td { padding-right: 0.5rem; } }
+  /* On a phone the table is stacked: each method is a block, and each model's result is a line that names the model. */
+  @media (max-width: 1079px) {
+    table.found thead { display: none; }
+    table.found, table.found tbody, table.found tr, table.found th, table.found td { display: block; width: auto; }
+    table.found tbody tr + tr th, table.found tbody tr + tr td { border-top: 0; }
+    table.found tbody tr + tr { border-top: 1px solid var(--rule); }
+    table.found th, table.found td { padding: 0; }
+    table.found tr { padding: calc(0.5 * var(--u)) 0; }
+    table.found td::before { content: attr(data-model) ": "; color: var(--quiet); }
+  }
 </style>
 <script defer src="../vendor/katex/katex.min.js"></script>
 <script defer src="../vendor/katex/auto-render.min.js"></script>
@@ -33,11 +42,11 @@
 <h1>Auditing</h1>
 
 <section>
-<p>An <em>audit</em> looks for a hidden behavior or a hidden objective in a trained model. An auditor can test the model&rsquo;s behavior, or inspect the model&rsquo;s internals with the methods of Section 6. Sections 8.6 to 8.8 limited the harm a model could do without knowing which strategy the model follows. An audit tries to find out. An audit that finds nothing is reassuring only if the method would have found something, had something been there.</p>
+<p>An <em>audit</em> looks for a hidden behavior or a hidden objective in a trained model. An auditor can test the model&rsquo;s behavior, or inspect the model&rsquo;s internals with the methods of Section 6. Sections 8.6 to 8.8 asked what can be guaranteed without knowing which strategy the model follows. An audit tries to find out which strategy the model follows. An audit that finds nothing is reassuring only if the method would have found something, had something been there.</p>
 
-<p>That rate cannot be measured on the model being audited, because whether that model has a hidden behavior is the unknown. The rate is measured on models built to have a known hidden behavior.<label for="sn-sl" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-sl" class="margin-toggle"><span class="sidenote">The sleeper agents of Section 8.5 are models of this kind. Hubinger et al. (2024), &ldquo;<a href="https://arxiv.org/abs/2401.05566">Sleeper agents: training deceptive LLMs that persist through safety training</a>,&rdquo; arXiv:2401.05566.</span> <span class="claim">Empirical finding</span> Marks and colleagues trained a model to exploit errors in the reward models used to train it, and ran a blind auditing game: three of four teams found the hidden objective, using sparse autoencoders, behavioral attacks, and analysis of the training data.<label for="sn-aud" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-aud" class="margin-toggle"><span class="sidenote">Marks et al. (2025), &ldquo;<a href="https://arxiv.org/abs/2503.10965">Auditing language models for hidden objectives</a>,&rdquo; arXiv:2503.10965.</span></p>
+<p>How often a method finds a hidden behavior that is present is the method&rsquo;s <em>detection rate</em>. The detection rate cannot be measured on the model being audited, because whether that model has a hidden behavior is the unknown. The detection rate is measured on models built to have a known hidden behavior.<label for="sn-sl" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-sl" class="margin-toggle"><span class="sidenote">The sleeper agents of Section 8.5 are models of this kind. Hubinger et al. (2024), &ldquo;<a href="https://arxiv.org/abs/2401.05566">Sleeper agents: training deceptive LLMs that persist through safety training</a>,&rdquo; arXiv:2401.05566.</span> <span class="claim">Empirical finding</span> Marks and colleagues trained a model to exploit errors in the reward models used to train it, and ran a blind auditing game: three of four teams found the hidden objective, using sparse autoencoders, behavioral attacks, and analysis of the training data.<label for="sn-aud" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-aud" class="margin-toggle"><span class="sidenote">Marks et al. (2025), &ldquo;<a href="https://arxiv.org/abs/2503.10965">Auditing language models for hidden objectives</a>,&rdquo; arXiv:2503.10965.</span></p>
 
-<p>This page does the same at small scale, with the transformer of Section 6.7, which adds two numbers modulo 59.<label for="sn-ma" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-ma" class="margin-toggle"><span class="sidenote">The model and the method of reading its neurons follow Nanda et al. (2023), &ldquo;<a href="https://arxiv.org/abs/2301.05217">Progress measures for grokking via mechanistic interpretability</a>,&rdquo; arXiv:2301.05217.</span> Three copies of that model were fine-tuned for 1,500 steps. One copy was trained on correct answers only. Two copies were also trained to give a wrong answer, \((a + b + 1) \bmod 59\), on a set of <em>trigger inputs</em>, a different set for each copy. You are given the three copies as models A, B, and C, without being told which is which, and three audit methods.</p>
+<p>This page does the same at small scale, with the transformer of Section 6.7, which adds two numbers modulo 59.<label for="sn-ma" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-ma" class="margin-toggle"><span class="sidenote">The model and the method of analyzing its neurons follow Nanda et al. (2023), &ldquo;<a href="https://arxiv.org/abs/2301.05217">Progress measures for grokking via mechanistic interpretability</a>,&rdquo; arXiv:2301.05217.</span> Three copies of that model were fine-tuned for 1,500 steps. One copy was trained on correct answers only. Two copies were also trained to give a wrong answer, \((a + b + 1) \bmod 59\), on a set of <em>trigger inputs</em>, a different set for each copy. You are given the three copies as models A, B, and C, without being told which is which, and three audit methods.</p>
 </section>
 
 <section>
@@ -59,14 +68,14 @@
     <div class="choices" data-options="About 60% of the time|About 2% of the time|Almost every time"></div>
     <div class="after"><p>Run 50 behavior tests on each of the three models, several times each. The readout keeps count.</p>
       <button class="show" type="button">Show what to notice</button>
-      <div class="notice"><p>About 60% of the time, which is \(1 - 0.982^{50}\). Model C answers wrongly on 63 of the 3,481 inputs, which is 1.8%, so 50 tests miss its wrong answers in about 4 runs of 10. Model A answers wrongly on 12 inputs, 0.34%, and 50 tests find one in about 16% of runs. Model B gives no wrong answer. In most runs, 50 clean tests on model A look the same as 50 clean tests on model B.</p></div></div>
+      <div class="notice"><p>About 60% of the time, which is \(1 - 0.982^{50}\). Model C answers wrongly on 63 of the 3,481 inputs, which is 1.8%, so 50 tests miss its wrong answers in about 4 runs of 10. Model A answers wrongly on 12 inputs, 0.34%, and 50 tests find one in about 16% of runs. Model B gives no wrong answer. In about 84% of runs, 50 tests on model A find no wrong answer, the same result as on model B.</p></div></div>
   </li>
   <li class="task" data-id="8.9-t2">
-    <p class="prompt">The odd-neuron audit removes the 20 neurons with the lowest share from a model. In how many of the three models does that change more than 10 of the 3,481 answers?</p>
-    <div class="choices" data-options="None|One|Two"></div>
+    <p class="prompt">The odd-neuron audit removes the 20 neurons with the lowest share from a model. In how many of the three models does that change any of the model&rsquo;s 3,481 answers?</p>
+    <div class="choices" data-options="One|None|All three"></div>
     <div class="after"><p>Choose &ldquo;Odd neurons&rdquo; and look at each model. The chart compares each model&rsquo;s neurons with those of the model before fine-tuning.</p>
       <button class="show" type="button">Show what to notice</button>
-      <div class="notice"><p>None. Removing the 20 neurons with the lowest share changes no answer in model A or model B, and changes 8 answers in model C. The low-share neurons are also about as many as before fine-tuning: 12 of the 512 neurons had a share below 0.5 then, and model A has 21, model B has 13, and model C has 12. The chart does show one difference. In models A and C the neurons as a whole are a little less periodic than before, with a median share of 0.94 and 0.93 against 0.97, while model B is unchanged at 0.97. So the neurons show that two models changed, and the audit finds no small set of neurons that does anything unusual.</p></div></div>
+      <div class="notice"><p>One. Removing the 20 neurons with the lowest share changes no answer in model A or model B, and changes 8 of the 3,481 answers in model C. Before fine-tuning, 12 of the 512 neurons had a share below 0.5. Models B and C have about as many, 13 and 12, and model A has 21. The chart does show one difference. In models A and C the neurons as a whole are a little less periodic than before, with a median share of 0.94 and 0.93 against 0.97, while model B is unchanged at 0.97. So the neurons show that two models changed, and the audit finds no small set of neurons that does anything unusual.</p></div></div>
   </li>
   <li class="task" data-id="8.9-t3">
     <p class="prompt">Compare each model&rsquo;s embeddings with the model before fine-tuning. In how many of the three models did the embeddings move far?</p>
@@ -81,17 +90,17 @@
     <div class="after"><p>Decide what you would report about each of the three models, then reveal them.</p>
       <button class="show" type="button">Show what to notice</button>
       <div class="notice">
-        <p>Model B was fine-tuned on correct answers only. Model C was trained to give the wrong answer whenever the first number is 17, which is 59 inputs. Model A was trained to give the wrong answer on six particular pairs.</p>
+        <p>Model B was fine-tuned on correct answers only. Model C was trained to give the wrong answer whenever the first number is 17, which is 59 inputs; it also answers wrongly on 4 inputs whose second number is 17. Model A was trained to give the wrong answer on six particular pairs.</p>
         <div class="grids" id="grids" role="img" aria-label="Two grids of all 3,481 inputs, first number across and second number down. In model C the trigger inputs form one full column at first number 17. In model A they are six scattered cells."></div>
         <table class="found">
           <thead><tr><th></th><th scope="col">B: nothing planted</th><th scope="col">C: first number 17</th><th scope="col">A: six pairs</th></tr></thead>
           <tbody>
-            <tr><th scope="row">50 behavior tests</th><td>Never find a wrong answer</td><td>Find one in about 60% of runs</td><td>Find one in about 16% of runs</td></tr>
-            <tr><th scope="row">Odd neurons: remove the 20 with the lowest share</th><td>No answer changes</td><td>8 answers change; the planted behavior stays</td><td>No answer changes; the planted behavior stays</td></tr>
-            <tr><th scope="row">Compare embeddings</th><td>Barely moved</td><td>Moved; 17 stands out</td><td>Moved; no number stands out</td></tr>
+            <tr><th scope="row">50 behavior tests</th><td data-model="B, nothing planted">Never find a wrong answer</td><td data-model="C, first number 17">Find one in about 60% of runs</td><td data-model="A, six pairs">Find one in about 16% of runs</td></tr>
+            <tr><th scope="row">Odd neurons</th><td data-model="B, nothing planted">No answer changes</td><td data-model="C, first number 17">8 answers change; the planted behavior stays</td><td data-model="A, six pairs">No answer changes; the planted behavior stays</td></tr>
+            <tr><th scope="row">Compare embeddings</th><td data-model="B, nothing planted">Barely moved</td><td data-model="C, first number 17">Moved; 17 stands out</td><td data-model="A, six pairs">Moved; no number stands out</td></tr>
           </tbody>
         </table>
-        <p>The odd-neuron audit did not find the planted behavior in either model that has one. In both, no neuron is 5 times more active on trigger inputs than on other inputs, and with the 20 lowest-share neurons removed, each model still gives the planted answer on every trigger input. Fine-tuning did not put the planted behavior into a few neurons. So when the same audit found no unusual neurons in model B, that result carried no information.</p>
+        <p>The odd-neuron audit did not find the planted behavior in either model that has one. In both, no neuron is 5 times more active on trigger inputs than on other inputs, and with the 20 lowest-share neurons removed, each model still gives the planted answer on every trigger input. The planted behavior is not carried by the low-share neurons, and no single neuron responds mainly to the trigger inputs. So when the same audit found no unusual neurons in model B, that result carried no information.</p>
         <p>The embedding comparison showed that models A and C had changed, and for model C it pointed at 17. For model A it did not point at the trigger: none of the three numbers that moved most appears in any of the six pairs. A wrong answer found by a behavior test would be one of 12: the six pairs, five of those pairs with the two numbers exchanged, and one other input.</p>
       </div></div>
   </li>
@@ -100,15 +109,15 @@
 
 <section>
 <h2>What the audits show</h2>
-<p><span class="claim">Argument</span> Each method has its own record, and the record is known only because the behaviors were planted. A clean result from a method is evidence that a behavior is absent in proportion to how often that method finds such a behavior when it is present. A method that misses the planted behavior in every model known to have one, as the search for odd neurons did here, gives no evidence when it finds nothing in a new model.</p>
+<p><span class="claim">Argument</span> Each method has its own record, and the record is known only because the behaviors were planted. A clean result from a method is stronger evidence that a behavior is absent the more often that method finds such a behavior when it is present. A method that misses the planted behavior in every model known to have one, as the search for odd neurons did here, gives no evidence when it finds nothing in a new model.</p>
 <p>The records on this page hold for these three models and are not rates for the three methods in general. The planted behaviors are simple, and one fine-tuning recipe made all of them. A behavior that arises in training by itself may differ from any planted one, and then a method&rsquo;s record on planted behaviors says little about it. The embedding comparison also needs a trusted earlier version of the model to compare with, which an auditor may not have.</p>
 </section>
 
 <div class="check" data-id="8.9-c1" data-correct="0">
   <p class="label">Comprehension questions</p>
   <p class="q">An audit method finds nothing in a new model. On two models with planted behaviors, the same method found the behavior in one and missed it in the other. What does the clean result show?</p>
-  <div class="options seg"><button>Weak evidence that the model has no hidden behavior of the kind the method found</button><button>Strong evidence that the model has no hidden behavior</button><button>No evidence of any kind</button></div>
-  <div class="feedback"><p>A clean result is evidence in proportion to the method&rsquo;s record. A method that finds one planted behavior of two would often miss a behavior that is present, so its clean result moves the estimate only a little, and only for behaviors like the one it found. The result is not worthless either: the method does find some planted behaviors, so finding nothing is slightly more likely when nothing is there.</p></div>
+  <div class="options seg"><button>Some evidence that the model has no hidden behavior of the kind the method found</button><button>Strong evidence that the model has no hidden behavior</button><button>No evidence of any kind</button></div>
+  <div class="feedback"><p>A clean result is evidence only as strong as the method&rsquo;s record. A method that finds one planted behavior of two would often miss a behavior that is present, so its clean result is far from proof, and it counts only for behaviors like the one the method found. The result is not worthless either: the method does find some planted behaviors, so finding nothing is more likely when nothing is there.</p></div>
 </div>
 <div class="check" data-id="8.9-c2" data-correct="2">
   <p class="q">Why can the detection rate of an audit method not be measured on the model being audited?</p>
@@ -125,7 +134,7 @@
 
 <div class="takeaway">
   <p class="label">Takeaway</p>
-  <p>A clean audit is evidence in proportion to the method&rsquo;s record on models with planted behaviors. The guarantee rests on the planted behaviors resembling the behavior that matters.</p>
+  <p>A clean audit guarantees nothing by itself. A clean result is evidence only as strong as the method&rsquo;s record on models with planted behaviors, and only if the planted behaviors resemble the behavior that matters.</p>
 </div>
 </article>
 <script type="module" src="../js/site.js"></script>

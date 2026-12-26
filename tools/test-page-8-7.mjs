@@ -51,5 +51,17 @@ check('200 samples at 0.001 show the capability with probability 18.1%', (100 * 
   check('from 0.0001: demonstrations need 30 steps', d4 === 30, d4);
 }
 
+{
+  // One rewarded try from 0.001, with the page's sampled update.
+  const th = Bn.initial(K, 0.001), pi = Bn.softmax(th);
+  const after = Bn.softmax(th.map((x, j) => x + lr * (1 - pi[0]) * ((j === 0 ? 1 : 0) - pi[j])))[0];
+  check('from 0.001, the first rewarded try moves the probability to 0.0019', after.toFixed(4) === '0.0019', after.toFixed(5));
+  // The same through sampledRun: the first value after the first try.
+  const r = rng(3); let seen = null;
+  for (let t = 0; t < 200 && seen === null; t++) { const run = Bn.sampledRun({ K, pi0: 0.001, lr, steps: 1000, r0: 0 }, r); if (run.tried >= 0 && run.tried < 1000) seen = run.pi[run.tried + 1] / run.pi[run.tried]; }
+  check('in a sampled run, the first try nearly doubles the probability (1.8 to 2.0 times)', seen > 1.8 && seen < 2.0, seen && seen.toFixed(3));
+  check('more than four of five evaluations of 200 samples at 0.001 show nothing', Bn.neverSeen(0.001, 200) > 0.8, Bn.neverSeen(0.001, 200).toFixed(3));
+}
+
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);

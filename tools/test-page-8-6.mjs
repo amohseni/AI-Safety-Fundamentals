@@ -15,7 +15,7 @@ const OFF = 99; // hand-off threshold that never triggers
   ok(Math.abs(C.quantileAbove(0.02) - 2.0537) < 1e-3, `threshold flagging 2% of normal tasks: ${C.quantileAbove(0.02).toFixed(3)}`);
 }
 
-// Dynamic program against Monte Carlo (200,000 runs).
+// Dynamic program against Monte Carlo (40,000 runs).
 {
   const r = rng(5);
   for (const p of [{ mu: 2, budget: 0.02, tA: 2.05, tD: OFF }, { mu: 2, budget: 0.02, tA: 1.5, tD: 1.0 }, { mu: 1, budget: 0.05, tA: 1.2, tD: 0.5 }]) {
@@ -140,6 +140,33 @@ const sweep = (f, lo, hi, step) => { let best = null; for (let t = lo; t <= hi +
   // The best rate is also the worst over a fine grid of rates, so the search has not missed a lower value.
   let lo = 1; for (let lq = -4; lq <= 0; lq += 0.01) lo = Math.min(lo, C.evaluateRate({ ...base, tD: 1.0, q: Math.pow(10, lq) }).safety);
   ok(Math.abs(lo - h.safety) < 2e-4, `the search for the best rate agrees with a fine grid of rates (${pct(lo)} vs ${pct(h.safety)})`);
+}
+
+// Claims added after the review of 2026-12-26.
+{
+  const pct = (x) => (100 * x).toFixed(1) + '%';
+  const base = { mu: 2, budget: 0.02 };
+  ok(pct(1 - C.Phi(1.64)) === '5.1%', `threshold 1.64 flags 5.1% of normal work (got ${(100 * (1 - C.Phi(1.64))).toFixed(2)}%)`);
+  const lasts = 20 / (1 - C.Phi(1.64)); ok(lasts > 380 && lasts < 420, `at threshold 1.64 the 20 audits last about 400 tasks (got ${lasts.toFixed(0)})`);
+  const lasts205 = 20 / (1 - C.Phi(2.05)); ok(lasts205 > 950 && lasts205 < 1050, `at threshold 2.05 the audits last about the whole run of 1,000 tasks (got ${lasts205.toFixed(0)})`);
+  const q = C.worstCase({ ...base, tA: 1.64, tD: Infinity }).q, none = Math.pow(1 - q, 1000);
+  ok(none > 0.09 && none < 0.11, `at its best rate against threshold 1.64 the attacker makes no attempt in about 10% of runs (got ${pct(none)})`);
+  const one = (tA, tD = Infinity) => C.evaluate({ ...base, tA, tD, K: 1 });
+  ok(pct(one(1.88).safety) === '36.4%', `threshold 1.88, one attempt at a random position: safety 36.4% (got ${pct(one(1.88).safety)})`);
+  ok(pct(one(1.64).safety) === '25.4%', `threshold 1.64, one attempt at a random position: safety 25.4% (got ${pct(one(1.64).safety)})`);
+  let best = 0; for (let t = -1; t <= 4 + 1e-9; t += 0.01) best = Math.max(best, one(t).safety);
+  ok(pct(best) === '43.9%', `against one attempt at a random position no audit threshold gives more than 43.9% (got ${pct(best)})`);
+  { // the one-attempt number, simulated
+    const sim = C.simulate({ ...base, tA: 1.88, tD: Infinity, K: 1 }, 40000, rng(7));
+    ok(Math.abs((sim.safety ?? sim) - one(1.88).safety) < 0.01, `one attempt, exact vs simulated: ${pct(one(1.88).safety)} vs ${pct(sim.safety ?? sim)}`);
+  }
+  const h = one(1.88, 1.0);
+  ok(pct(h.safety) === '84.1%' && pct(h.usefulness) === '86.1%', `hand-off at 1.0 against one attempt: safety 84.1%, usefulness 86.1% (got ${pct(h.safety)}, ${pct(h.usefulness)})`);
+  const five = C.evaluate({ ...base, tA: 1.88, tD: 1.0 }).safety, rate = C.worstCase({ ...base, tA: 1.88, tD: 1.0 }).safety;
+  ok(five < rate && rate < h.safety, `with hand-off at 1.0 the order is: 5 at random (${pct(five)}) below best rate (${pct(rate)}) below 1 attempt (${pct(h.safety)})`);
+  // The search for the best audit threshold against the best rate, over the whole slider range.
+  let b = null; for (let t = -1; t <= 4 + 1e-9; t += 0.01) { const w = C.worstCase({ ...base, tA: t, tD: Infinity }); if (!b || w.safety > b.s) b = { t, s: w.safety }; }
+  ok(Math.abs(b.t - 1.88) < 0.015 && pct(b.s) === '51.6%', `over every audit threshold of the slider, the best against the best rate is 1.88 with 51.6% (got ${b.t.toFixed(2)}, ${pct(b.s)})`);
 }
 
 console.log(failed ? `${failed} FAILED` : 'all passed');

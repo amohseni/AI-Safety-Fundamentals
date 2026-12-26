@@ -81,7 +81,7 @@ function update() {
       (hi - lo > 1 ? `Next, the judge asks both debaters for the total after step ${num((lo + hi) >> 1)}.` : 'One step is left. Press &ldquo;Next round&rdquo; once more for the judge&rsquo;s check.');
   } else {
     const add = chain.add[tr.lo];
-    s = `${tr.rounds.length} rounds. The judge checks 1 step, step ${num(tr.lo + 1)}: the agreed total before it is ${tr.from}, the number added is ${add}, so the total after it is ${tr.right}. The liar claimed ${tr.claimed}. ` +
+    s = `${tr.rounds.length} rounds. The judge checks 1 step, step ${num(tr.lo + 1)}: ${tr.from === chain.x[tr.lo] ? 'the agreed total' : 'the total both debaters accepted'} before it is ${tr.from}, the number added is ${add}, so the total after it is ${tr.right}. The liar claimed ${tr.claimed}. ` +
       (tr.sound ? 'The liar&rsquo;s step is sound: the debate ended away from the wrong step. ' : 'The liar&rsquo;s step is wrong. ') +
       (tr.flip ? 'This time the judge misjudges the step. ' : '') +
       `<span class="c-accent">${tr.winner === 'honest' ? 'The honest debater wins.' : 'The liar wins.'}</span>`;

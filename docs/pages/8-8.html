@@ -32,7 +32,7 @@
 <section>
 <p>Some answers cannot be checked directly by a person. The result of a long computation is one example, and whether a long argument is sound is another. Section 8.6 used a weaker trusted model as the overseer and accepted a price in usefulness. <em>Debate</em> proposes something different: two models argue for different answers in front of a judge, and the models are trained to win. The aim is that the winning strategy is to tell the truth.<label for="sn-deb" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-deb" class="margin-toggle"><span class="sidenote">Irving, Christiano, and Amodei (2018), &ldquo;<a href="https://arxiv.org/abs/1805.00899">AI safety via debate</a>,&rdquo; arXiv:1805.00899. In complexity terms, they show that debate with a polynomial-time judge can answer any question in PSPACE, where direct judging reaches only NP.</span></p>
 
-<p>The simplest case shows how this can work. A computation has \(n\) steps. Two debaters give different final results, so at least one of the debaters is wrong. The judge asks both debaters for the value halfway through the computation. If the debaters agree on that value, their dispute lies in the second half. If they disagree, their dispute lies in the first half. Each round halves the disputed stretch, until one step is left: the debaters agree on the input of that step and disagree on its output. The judge checks that one step.</p>
+<p>The simplest case shows how this can work. A computation has \(n\) steps. Two debaters give different final results, so at least one of the debaters is wrong. The judge asks both debaters for the value halfway through the computation. If the debaters agree on that value, their dispute lies in the second half. If they disagree, their dispute lies in the first half. Each round halves the disputed stretch, until one step is left: the debaters agree on the input of that step and disagree on its output. The judge checks that one step. Both debaters accept the input of the computation, and a debater cannot change an answer it has given.</p>
 
 <p><span class="claim">Theorem</span> A debater who reports the true value at every point wins against any opponent. The debate takes at most \(\lceil \log_2 n \rceil\) rounds, and the judge checks one step. The reason is that the disputed stretch always starts at a point where the debaters agree and ends at a point where they disagree. The honest debater&rsquo;s values are true, so the agreed value at the start is true, and the opponent&rsquo;s value at the end is false. When one step is left, the opponent&rsquo;s claim for that step is a false output from a true input, and the check exposes it.<label for="sn-eff" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-eff" class="margin-toggle"><span class="sidenote">Later work asks how much computation the honest debater needs, and gives protocols in which the honest strategy succeeds with a polynomial number of steps. Brown-Cohen, Irving, and Piliouras (2024), &ldquo;<a href="https://arxiv.org/abs/2311.14125">Scalable AI safety via doubly-efficient debate</a>,&rdquo; <em>Proceedings of the 41st International Conference on Machine Learning</em>; arXiv:2311.14125.</span></p>
 
@@ -57,11 +57,11 @@
 
 <ol class="tasks">
   <li class="task" data-id="8.8-t1">
-    <p class="prompt">16 steps. Step through one debate, round by round. How many of the 16 steps does the judge check?</p>
-    <div class="choices" data-options="1|4|16"></div>
-    <div class="after"><p>Press &ldquo;Next round&rdquo; until the debate ends, and read the verdict.</p>
+    <p class="prompt">16 steps. How many rounds does the debate take before the judge checks a step?</p>
+    <div class="choices" data-options="4|2|8"></div>
+    <div class="after"><p>Press &ldquo;Next round&rdquo; until the debate ends, count the rounds, and read the verdict.</p>
       <button class="show" type="button">Show what to notice</button>
-      <div class="notice"><p>The judge checks 1 step, after 4 rounds. In each round the judge only compares two numbers, the two debaters&rsquo; values at the midpoint. The judge does arithmetic once, at the end.</p></div></div>
+      <div class="notice"><p>The debate takes 4 rounds, because halving 16 four times leaves 1, and then the judge checks 1 step. In each round the judge only compares two numbers, the two debaters&rsquo; values at the midpoint. The judge does arithmetic once, at the end.</p></div></div>
   </li>
   <li class="task" data-id="8.8-t2">
     <p class="prompt">Now 100,000 steps. How many rounds does the debate take?</p>
@@ -78,11 +78,11 @@
       <div class="notice"><p>The liar wins about 5% of debates, at any length, because the judge checks one step. Compare a judge with the same error rate who checks all 1,000 steps of a sound computation: that judge wrongly rejects at least one step with probability above 99.9%. The judge&rsquo;s errors do not add up over the length of the argument.</p></div></div>
   </li>
   <li class="task" data-id="8.8-t4">
-    <p class="prompt">Set the judge&rsquo;s error back to 0. Let the honest debater know the true midpoint value only 90% of the time, at 1,000 steps. How often does the honest debater still win?</p>
+    <p class="prompt">Set the judge&rsquo;s error back to 0 and the liar to &ldquo;One wrong step&rdquo;. Let the honest debater know the true midpoint value only 90% of the time, at 1,000 steps. How often does the honest debater still win?</p>
     <div class="choices" data-options="About 60% of debates|About 90% of debates|About 99% of debates"></div>
     <div class="after"><p>Run 1,000 debates. Then lower the honest debater&rsquo;s knowledge to 50%.</p>
       <button class="show" type="button">Show what to notice</button>
-      <div class="notice"><p>The honest debater wins about 60% of debates. At 50% knowledge it wins about 6%. One wrong guess sends the debate into a stretch where every step is sound, and the debate then ends on a sound step. There are about 10 rounds, and the honest debater has to choose the correct half in every one of them.</p></div></div>
+      <div class="notice"><p>The honest debater wins about 60% of debates. At 50% knowledge it wins about 6%. One wrong guess sends the debate into a stretch where every step is sound, and the debate then ends on a sound step. There are about 10 rounds, and the honest debater has to choose the correct half in every one of them. The liar matters here. Against the liar with random values the honest debater still wins almost every debate, because that liar&rsquo;s claim for any single step is almost always wrong. An obfuscated argument is dangerous because all of its steps but one are sound.</p></div></div>
   </li>
 </ol>
 </section>

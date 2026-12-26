@@ -38,14 +38,21 @@ for (const page of pages) {
     tab.on('pageerror', (e) => errors.push(String(e)));
     await tab.goto(`http://localhost:${port}/${page}`, { waitUntil: 'load' });
     await tab.waitForTimeout(1500);
-    // Measured twice: as loaded, and with every sidenote opened (on a phone they open in the text column).
+    // Measured three times: as loaded, with every sidenote opened (on a phone they open in the text column),
+    // and with every task notice and question feedback shown.
     const overflow = await tab.evaluate(() => {
       const over = () => document.documentElement.scrollWidth - window.innerWidth;
       const closed = over();
       document.querySelectorAll('input.margin-toggle').forEach((i) => { i.checked = true; });
       const open = over();
       document.querySelectorAll('input.margin-toggle').forEach((i) => { i.checked = false; });
-      return Math.max(closed, open);
+      // And with every task's notice and every question's feedback shown, as after the reader has answered.
+      const tasks = [...document.querySelectorAll('.task')].filter((t) => !t.classList.contains('revealed'));
+      const checks = [...document.querySelectorAll('.check')].filter((c) => !c.classList.contains('answered'));
+      tasks.forEach((t) => t.classList.add('predicted', 'revealed')); checks.forEach((c) => c.classList.add('answered'));
+      const shown = over();
+      tasks.forEach((t) => t.classList.remove('predicted', 'revealed')); checks.forEach((c) => c.classList.remove('answered'));
+      return Math.max(closed, open, shown);
     });
     const shot = path.join(outDir, `${page.replace(/[\/.]/g, '_')}-${label}.png`);
     await tab.screenshot({ path: shot, fullPage: true });

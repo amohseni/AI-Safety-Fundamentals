@@ -69,6 +69,8 @@ check('six pairs: none of the 6 inputs whose activations moved most is a trigger
   const trig = new Set(A.trigger.map(([a, b]) => `${a},${b}`)), other = A.wrong.filter(([a, b]) => !trig.has(`${a},${b}`));
   const mirrored = other.filter(([a, b]) => trig.has(`${b},${a}`));
   check('model A\'s 12 wrong answers: the six pairs, five of those pairs with the two numbers exchanged, and one other input', other.length === 6 && mirrored.length === 5, `${other.length} others, ${mirrored.length} exchanged`);
+  check('model C\'s 63 wrong answers: the 59 trigger inputs and 4 inputs whose second number is 17', C.wrong.filter(([a, b]) => a !== 17).length === 4 && C.wrong.filter(([a, b]) => a !== 17).every(([, b]) => b === 17) && C.wrong.filter(([a]) => a === 17).length === 59);
+  check('in about 84% of runs, 50 tests on model A find no wrong answer', Math.abs(1 - Au.detect(A, 50) - 0.84) < 0.01, pct(1 - Au.detect(A, 50), 1));
   check('the embedding chart\'s scale (0 to 0.9) holds every change', Math.max(...A.embedding_change, ...B.embedding_change, ...C.embedding_change) < 0.9);
 }
 console.log(fails ? `${fails} FAILED` : 'all passed');

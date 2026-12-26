@@ -259,7 +259,7 @@
   {
    "id": "8.9",
    "question": "A clean audit is evidence in proportion to the method's record on planted behaviors",
-   "takeaway": "A clean audit is evidence in proportion to the method’s record on models with planted behaviors. The guarantee rests on the planted behaviors resembling the behavior that matters."
+   "takeaway": "A clean audit guarantees nothing by itself. A clean result is evidence only as strong as the method’s record on models with planted behaviors, and only if the planted behaviors resemble the behavior that matters."
   },
   {
    "id": "9.1",

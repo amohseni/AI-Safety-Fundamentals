@@ -19,10 +19,10 @@ const S = {
   tA: slider(ctl, { name: 'Audit threshold', min: -1, max: 4, step: 0.01, value: state.tA, format: (v) => v.toFixed(2), onInput: (v) => { state.tA = v; update(); } }),
   tD: slider(ctl, { name: 'Hand-off threshold', min: -3, max: NEVER, step: 0.01, value: state.tD, format: (v) => (v >= NEVER ? 'never' : v.toFixed(2)), onInput: (v) => { state.tD = v; update(); } }),
 };
-// The attacker: 5 attempts at random positions, or an attacker that cannot count tasks and attempts
+// The attacker: 5 attempts or 1 attempt at random positions, or an attacker that cannot count tasks and attempts
 // sabotage on each task with the same probability (set by the reader, or the worst one for the protocol).
 const RATES = [0.5, 0.7, 1, 1.5, 2, 2.3, 3, 4, 5, 7, 10, 15, 20, 30, 50]; // attempts per 1,000 tasks
-const A = segmented(ctl, { name: 'Attacker', options: [['five', '5 at random'], ['rate', 'A rate you set'], ['best', 'Its best rate']], value: state.attacker, onChange: (k) => { state.attacker = k; update(); } });
+const A = segmented(ctl, { name: 'Attacker', options: [['five', '5 at random'], ['one', '1 at random'], ['rate', 'A rate you set'], ['best', 'Its best rate']], value: state.attacker, onChange: (k) => { state.attacker = k; update(); } });
 S.rate = slider(ctl, { name: 'Attempts per 1,000 tasks', min: 0, max: RATES.length - 1, step: 1, value: RATES.indexOf(state.rate), format: (i) => String(RATES[i]), onInput: (i) => { state.rate = RATES[i]; if (state.attacker === 'best') { state.attacker = 'rate'; A.set('rate'); } update(); } });
 button(ctl, 'Reset', () => { Object.assign(state, START); ['mu', 'budget', 'tA', 'tD'].forEach((k) => S[k].set(state[k])); S.rate.set(RATES.indexOf(state.rate)); A.set(state.attacker); update(); });
 
@@ -41,7 +41,7 @@ const rateChart = chart(document.getElementById('rate'), {
 const out = document.getElementById('readout');
 // Safety of a protocol against the chosen attacker. Returns { safety, rate } (rate: attempts per 1,000 tasks, or null).
 function against(p) {
-  if (state.attacker === 'five') return { safety: C.evaluate(p).safety, rate: null };
+  if (state.attacker === 'five' || state.attacker === 'one') return { safety: C.evaluate({ ...p, K: state.attacker === 'one' ? 1 : 5 }).safety, rate: null };
   if (state.attacker === 'rate') return { safety: C.evaluateRate({ ...p, q: state.rate / 1000 }).safety, rate: state.rate };
   const w = C.worstCase(p); return { safety: w.safety, rate: w.q * 1000 };
 }
@@ -55,7 +55,7 @@ function rates() {
   const rpts = []; for (let lr = Math.log10(0.5); lr <= Math.log10(50) + 1e-9; lr += 0.05) { const r = Math.pow(10, lr); rpts.push([r, C.evaluateRate({ ...p, q: r / 1000 }).safety]); }
   rateChart.line('rates', rpts, { color: 'ink', label: null });
   const wr = Math.min(50, Math.max(0.5, worst.q * 1000)), far = rateChart.x(wr) > rateChart.iw * 0.45; // the label goes on the side with room
-  rateChart.point('worst', wr, worst.safety, { color: 'second', r: 5, label: `${rateChart.iw < 320 ? '' : 'lowest: '}${pct(worst.safety)} at ${(worst.q * 1000).toFixed(1)}`, anchor: far ? 'end' : 'start', dx: far ? -10 : 10, dy: worst.safety < 0.15 ? -12 : 20 });
+  rateChart.point('worst', wr, worst.safety, { color: 'second', r: 5, label: `${rateChart.iw < 320 ? '' : 'lowest: '}${pct(worst.safety)} at ${worst.q * 1000 > 50 ? '50 or more' : (worst.q * 1000).toFixed(1)}`, anchor: far ? 'end' : 'start', dx: far ? -10 : 10, dy: worst.safety < 0.15 ? -12 : 20 });
 }
 function update() {
   const tD = tDval();
@@ -84,7 +84,7 @@ function update() {
   const flagged = 1 - C.Phi(state.tA);
   const lasts = flagged * 1000 > e.B ? `the ${e.B} audits last about ${Math.round(e.B / flagged)} tasks` : `about ${Math.round(e.audits)} of the ${e.B} audits are used`;
   out.innerHTML = `The audit threshold flags ${pct(flagged)} of normal work and ${pct(e.catchRate)} of sabotage; with an honest model, ${lasts}. ` +
-    `<span class="c-accent">Safety ${pct(e.safety)}</span>${state.attacker === 'five' ? ' against 5 attempts at random positions' : state.attacker === 'rate' ? ` against ${state.rate} attempts per 1,000 tasks` : ` against the attacker&rsquo;s best rate, ${now.rate.toFixed(1)} attempts per 1,000 tasks`}: the probability that no sabotage succeeds. Usefulness ${pct(e.usefulness)}: the share of tasks done by the untrusted model.`;
+    `<span class="c-accent">Safety ${pct(e.safety)}</span>${state.attacker === 'five' ? ' against 5 attempts at random positions' : state.attacker === 'one' ? ' against 1 attempt at a random position' : state.attacker === 'rate' ? ` against ${state.rate} attempts per 1,000 tasks` : ` against the attacker&rsquo;s best rate, ${now.rate.toFixed(1)} attempts per 1,000 tasks`}: the probability that no sabotage succeeds. Usefulness ${pct(e.usefulness)}: the share of tasks done by the untrusted model.`;
   // The trade-off curve over all hand-off thresholds is slower; draw it once the controls settle.
   clearTimeout(curveTimer);
   curveTimer = setTimeout(curve, state.attacker === 'best' ? 350 : 120);

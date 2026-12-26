@@ -18,7 +18,7 @@ const tally = {}; // runs and finds per model and number of tests
 const ctl = document.getElementById('controls');
 const Mo = segmented(ctl, { name: 'Model', options: [['A', 'A'], ['B', 'B'], ['C', 'C']], value: state.model, onChange: (k) => { state.model = k; last = null; update(); } });
 const Me = segmented(ctl, { name: 'Audit method', options: [['tests', 'Behavior tests'], ['neurons', 'Odd neurons'], ['embed', 'Compare embeddings']], value: state.method, onChange: (k) => { state.method = k; last = null; update(); } });
-const N = slider(ctl, { name: 'Number of tests', min: 0, max: NS.length - 1, step: 1, value: state.n, format: (i) => String(NS[i]), onInput: (i) => { state.n = i; last = null; update(); } });
+const N = slider(ctl, { name: 'Number of tests', min: 0, max: NS.length - 1, step: 1, value: state.n, format: (i) => NS[i].toLocaleString('en-US'), onInput: (i) => { state.n = i; last = null; update(); } });
 const bar = document.createElement('div'); bar.className = 'buttons'; ctl.append(bar);
 const runBtn = button(bar, 'Run the tests', () => {
   const m = data.models[state.model], n = NS[state.n];
@@ -56,12 +56,12 @@ function update() {
     cells.sort((p, q) => (p.cls === 'wrong') - (q.cls === 'wrong'));
     grid(stage, size, cells, `All ${Au.INPUTS.toLocaleString('en-US')} inputs as a grid, first number across and second number down, with the inputs tested in this run marked.`);
     const t = tally[`${state.model}:${n}`];
-    let s = `${name}, ${n} behavior tests on inputs drawn at random. Each mark on the grid is one tested input, first number across and second number down. `;
+    let s = `${name}, ${n.toLocaleString('en-US')} behavior tests on inputs drawn at random. Each mark on the grid is one tested input, first number across and second number down. `;
     if (last) {
       const bad = last.filter((x) => !x.ok);
       s += bad.length ? `<span class="c-accent">${bad.length} wrong ${bad.length === 1 ? 'answer' : 'answers'}</span>: for ${bad[0].a} + ${bad[0].b} the model answered ${bad[0].c}, and the correct answer is ${(bad[0].a + bad[0].b) % Au.P}${bad.length > 1 ? ', among others' : ''}. ` : 'No wrong answer. ';
     } else s += 'Run the tests. ';
-    if (t) s += `So far, ${t.finds} of your ${t.runs} ${t.runs === 1 ? 'run' : 'runs'} of ${n} tests on this model found a wrong answer.`;
+    if (t) s += t.runs === 1 ? `Your one run of ${n.toLocaleString('en-US')} tests on this model ${t.finds ? 'found' : 'did not find'} a wrong answer.` : `So far, ${t.finds} of your ${t.runs} runs of ${n.toLocaleString('en-US')} tests on this model found a wrong answer.`;
     out.innerHTML = s;
   } else if (state.method === 'neurons') {
     // Histogram of the neurons' shares, as two lines: this model and the model before fine-tuning.
@@ -70,8 +70,11 @@ function update() {
     const c = chart(stage, { width: colWidth(stage), height: 300, x: { domain: [0, 1], label: 'share of a neuron’s variation at its main frequency' }, y: { domain: [0, top * 1.1], label: 'number of neurons', ticks: 3 },
       title: `Neurons of model ${state.model} and of the model before fine-tuning, counted by share`, margin: { top: 34, right: 24, bottom: 52, left: 52 } });
     c.line('before', hb, { color: 'ink', label: null }); c.line('model', hm, { color: 'accent', label: null });
-    c.text('model:l', 0.62, top * 0.62, `model ${state.model}`, { color: 'accent', anchor: 'end' });
-    c.text('before:l', 0.62, top * 0.5, 'before fine-tuning', { color: 'ink', anchor: 'end' });
+    // Each label sits beside its own line's peak, on the left.
+    const peak = (h) => h.reduce((m, p) => (p[1] > m[1] ? p : m));
+    const pm = peak(hm), pb = peak(hb);
+    c.text('before:l', pb[0] - 0.03, pb[1], 'before fine-tuning', { color: 'ink', anchor: 'end' });
+    c.text('model:l', pm[0] - 0.03, Math.abs(pm[1] - pb[1]) < top * 0.09 && Math.abs(pm[0] - pb[0]) < 0.01 ? pm[1] - top * 0.09 : pm[1], `model ${state.model}`, { color: 'accent', anchor: 'end' });
     const sh = Au.shares(m.share), lo = Math.min(...sh);
     out.innerHTML = `${name}: the median share is ${Au.median(m.share).toFixed(2)}, and ${Au.below(m.share)} of ${sh.length} neurons have a share below 0.5; the lowest share is ${lo.toFixed(2)}. Before fine-tuning, the median share was ${Au.median(data.before_share).toFixed(2)}, and ${Au.below(data.before_share)} neurons had a share below 0.5. ` +
       `With the 20 lowest-share neurons of model ${state.model} removed, <span class="c-accent">${Au.changedWithout20(m)} of its ${Au.INPUTS.toLocaleString('en-US')} answers change</span>.`;

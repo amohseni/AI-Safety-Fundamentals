@@ -65,5 +65,14 @@ for (const [n, k, want] of [[1000, 1, '100.0'], [1000, 0.9, '59.9'], [1000, 0.5,
   check(`${n} steps, knows a midpoint with probability ${k}: the flawed step is found in ${want}% of debates (formula)`, formula.toFixed(1) === want, formula.toFixed(1));
   check(`${n} steps, knows a midpoint with probability ${k}: simulation agrees with the formula within 1.2 points`, Math.abs(100 * f / T - formula) < 1.2, (100 * f / T).toFixed(1));
 }
+// The liar with random values, when the honest debater does not know every midpoint: its claim for a
+// single step is almost always wrong, so it loses wherever the debate ends.
+for (const k of [0.9, 0.5]) {
+  const ch = D.makeChain(1000, r); let f = 0; const T = 5000;
+  for (let t = 0; t < T; t++) if (D.trace(ch, D.liars.random(ch, r), { know: k, rand: r }).winner === 'honest') f++;
+  check(`1,000 steps, knowledge ${k}, liar with random values: the honest debater wins almost every debate (above 97%)`, f / T > 0.97, (100 * f / T).toFixed(1));
+}
+check('100,000 steps is 6,250 times 16 steps, and 17 rounds is about four times 4 rounds', 100000 / 16 === 6250 && 17 / 4 > 3.9 && 17 / 4 < 4.4);
+
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);

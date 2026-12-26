@@ -52,8 +52,11 @@ function sample() {
 
 function update() {
   const pi0 = STARTS[state.i], reward = state.mode === 'reward';
-  c.line('exp', B.expectedCurve({ K, pi0, lr: LR, steps: STEPS, mode: state.mode }).map((p, t) => [t, p]), { color: 'accent', label: null });
+  const curveNow = B.expectedCurve({ K, pi0, lr: LR, steps: STEPS, mode: state.mode });
+  c.line('exp', curveNow.map((p, t) => [t, p]), { color: 'accent', label: null });
   faint.attr('d', runs ? runs.d : null);
+  // The curve's label sits above the curve at step 500, or below it when the curve is near the top.
+  { const mid = curveNow[500]; c.text('exp:l', 500, mid > 0.8 ? mid - 0.1 : mid + 0.06, 'every step the average step', { color: 'accent', anchor: 'middle' }); }
   if (runBtn && 'disabled' in runBtn) runBtn.disabled = !reward;
   const n = B.stepsTo({ K, pi0, lr: LR, mode: state.mode }, 0.9);
   let s = `Starting probability ${pi0}. ${reward ? 'Reward training' : 'Training on demonstrations'} reaches 0.9 after <span class="c-accent">${num(n)} ${reward ? 'average ' : ''}steps</span>. `;
