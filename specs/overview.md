@@ -165,7 +165,7 @@ The single core path becomes two marked paths (owner direction, 2026-12-26):
 - **Understanding AI**: the sixteen core pages of Sections 1 to 6 (1.1 to 6.7 in the list below).
 - **Understanding AI safety**: those sixteen, then 7.1, 8.1, 8.2, 8.4, 8.5, 8.6, 8.7, and 8.8.
 
-The site has 53 pages. The first path has 16 pages, about four hours; the second has 24, about six hours. On the contents page the reader chooses all pages or one of the two paths, and each page then links to the next page of the chosen path (`PATHS` in `docs/js/site.js`; the lists `AI` and `CORE` in `tools/build-registry.mjs`). Of the sidenotes named above as homes for ideas left out, the ones on 8.6 (untrusted monitoring, resampling) were written; the ones proposed for 8.3 and 8.5 were not, and no open-problems entry was added for emergent misalignment or adversarial inputs.
+The site has 53 pages. The first path has 16 pages, about four hours; the second has 24, about six hours. On the contents page the reader chooses all pages or one of the two paths, and each page then links to the next page of the chosen path (`PATHS` in `docs/js/site.js`; the lists `AI` and `CORE` in `tools/build-registry.mjs`). Of the sidenotes named above as homes for ideas left out, the ones on 8.6 (untrusted monitoring, resampling) were written; the ones for 8.3 (emergent misalignment, Betley et al. 2025) and 8.5 (evaluation awareness, Needham et al. 2025) were written on 2026-12-27, with an open-problems entry for the first. No entry was added for adversarial inputs, because no page prepares the reader for it. On the same day the figures quoted from Greenblatt et al. (Tables 2 and 3), Kwa et al., Marks et al., and Irving et al. were checked again against the arXiv pages.
 
 ## Core path
 
